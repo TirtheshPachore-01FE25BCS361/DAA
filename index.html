@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tirthesh Pachore — DAA Field Journal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{--paper:#f3efe5;--ink:#1c211c;--soft:#d8d1c3;--oxide:#cf4d31;--moss:#526a42;--yellow:#e6bc48}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.36;background-image:linear-gradient(#a7a09430 1px,transparent 1px),linear-gradient(90deg,#a7a09430 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent 84%)}
+    .wrap{max-width:1200px;margin:auto;padding:0 30px}.eyebrow,.folio{font:500 11px/1.4 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase}.eyebrow{color:var(--oxide)}
+    header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--ink)} header a{color:inherit;text-decoration:none}.mark{font:800 14px/1 Manrope}.mark b{color:var(--oxide)}
+    .hero{min-height:600px;display:grid;grid-template-columns:1.25fr .75fr;gap:42px;align-items:center;border-bottom:1px solid var(--ink)} h1,h2{font-family:Fraunces,Georgia,serif}h1{font-size:clamp(3.5rem,8vw,7.5rem);line-height:.88;letter-spacing:-.07em;margin:19px 0 28px;max-width:800px}h1 em{font-style:normal;color:var(--oxide)}
+    .intro{font-size:1.05rem;line-height:1.8;max-width:620px;color:#43463e}.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.button{background:var(--ink);color:var(--paper);padding:14px 18px;text-decoration:none;font-weight:800;font-size:.8rem}.button.alt{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+    .portrait{align-self:end;position:relative;padding:28px 0 0}.portrait:before{content:"DAA / SEM III";position:absolute;right:-13px;top:0;color:var(--paper);background:var(--oxide);font:500 11px 'DM Mono';letter-spacing:.1em;padding:9px;transform:rotate(90deg);transform-origin:right bottom}.portrait img{display:block;width:min(100%,360px);aspect-ratio:4/5;object-fit:cover;border:1px solid var(--ink);padding:10px;background:var(--paper)}
+    section{padding:84px 0;border-bottom:1px solid var(--ink)}.section-head{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:30px}.section-head h2{font-size:clamp(2rem,4vw,3.8rem);letter-spacing:-.05em;margin:5px 0 0}.identity{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}.identity div{padding:22px;border-right:1px solid var(--ink)}.identity div:last-child{border:0}.identity span{display:block;font:11px 'DM Mono';color:var(--oxide);margin-bottom:7px}.identity b{font-size:.95rem}
+    .topic-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-left:1px solid var(--ink)}.topic{min-height:205px;padding:22px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);color:inherit;text-decoration:none;transition:.2s}.topic:hover{background:var(--ink);color:var(--paper);transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--oxide)}.topic:hover .num{color:var(--yellow)}.num{font:11px 'DM Mono';color:var(--oxide)}.topic h3{font:700 1.5rem/1.05 Fraunces;margin:36px 0 10px;letter-spacing:-.03em}.topic p{font-size:.84rem;line-height:1.6;margin:0;opacity:.76}.method{display:grid;grid-template-columns:1fr 1fr;gap:42px}.method p{line-height:1.85;color:#454840}.method .quote{font:700 clamp(1.5rem,3vw,2.7rem)/1.15 Fraunces;letter-spacing:-.04em;border-left:7px solid var(--oxide);padding-left:25px}
+    footer{padding:28px 0;display:flex;justify-content:space-between;gap:20px;font:11px 'DM Mono';color:#56584f}@media(max-width:760px){.wrap{padding:0 18px}.hero,.method{grid-template-columns:1fr;min-height:unset;padding:75px 0 0}.portrait{max-width:280px;justify-self:end}.identity,.topic-grid{grid-template-columns:1fr}.identity div{border-right:0;border-bottom:1px solid var(--ink)}.identity div:last-child{border-bottom:0}.section-head{align-items:start;flex-direction:column}section{padding:58px 0}footer{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="mark" href="index.html">TP<span>×</span>DAA</a><span class="folio">Portfolio / 2026–27</span></header>
+    <section class="hero">
+      <div><div class="eyebrow">KLE Technological University · Computer Science & Engineering</div><h1>Algorithms, <em>examined.</em></h1><p class="intro">A self-learning field journal for Design and Analysis of Algorithms. Each study records the question, the working method, a small trace, measured behaviour, and an honest comparison.</p><div class="buttons"><a class="button" href="#studies">Open studies ↓</a><a class="button alt" href="#profile">Student record</a></div></div>
+      <div class="portrait"><img src="https://lh3.googleusercontent.com/d/1vCroSvglhCv9tFIuBBC31dRND4uJGFWB" alt="Tirthesh Pachore"></div>
+    </section>
+    <section id="profile"><div class="section-head"><div><div class="eyebrow">01 / Student record</div><h2>Built as a working notebook.</h2></div><span class="folio">Semester III</span></div><div class="identity"><div><span>Student</span><b>Tirthesh Pachore</b></div><div><span>USN</span><b>01FE25BCS361</b></div><div><span>Course</span><b>Design and Analysis of Algorithms</b></div></div></section>
+    <section id="studies"><div class="section-head"><div><div class="eyebrow">02 / Topic index</div><h2>Seven focused studies.</h2></div><span class="folio">Theory + Lab</span></div><div class="topic-grid">
+      <a class="topic" href="master-theorem.html"><span class="num">00 / THEORY</span><h3>Master Theorem</h3><p>Recurrences, cases, and asymptotic decisions.</p></a>
+      <a class="topic" href="strassen.html"><span class="num">01 / DIVIDE</span><h3>Strassen Matrix Multiplication</h3><p>Seven products against conventional cubic work.</p></a>
+      <a class="topic" href="combinatorics.html"><span class="num">02 / ENUMERATE</span><h3>Combinatorial Objects</h3><p>Permutations, combinations, and subsets.</p></a>
+      <a class="topic" href="topological-sort.html"><span class="num">03 / ORDER</span><h3>Topological Sorting</h3><p>A DFS finish-time ordering for DAGs.</p></a>
+      <a class="topic" href="skip-list.html"><span class="num">04 / SKIP</span><h3>Skip Lists</h3><p>Probabilistic layers for dynamic search.</p></a>
+      <a class="topic" href="boyer-moore.html"><span class="num">05 / MATCH</span><h3>Boyer–Moore</h3><p>Bad-character shifts versus brute force.</p></a>
+      <a class="topic" href="tsp.html"><span class="num">06 / PRUNE</span><h3>Travelling Salesperson</h3><p>Branch-and-bound state-space search.</p></a>
+    </div></section>
+    <section><div class="method"><div><div class="eyebrow">Portfolio method</div><h2>Evidence over decoration.</h2><p>Every topic page keeps the same reviewable order required for the Algorithms Laboratory: definition, pseudocode, runnable implementation, output, trace, cases, analysis, a small performance observation, alternative comparison and conclusion.</p></div><div class="quote">“The useful question is not only ‘does it work?’, but ‘what does it cost, and why?’”</div></div></section>
+    <footer><span>© Tirthesh Pachore · DAA Self-Learning Portfolio</span><span>KLE Technological University · Semester III</span></footer>
+  </main>
+</body>
+</html>
