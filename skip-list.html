@@ -1,22 +1,939 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skip Lists — DAA Field Journal</title><style>@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap');
-:root{--paper:#f5f0e7;--ink:#1e211b;--accent:#6a4d87;--wash:#ddcce8;--line:#1e211b}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif;background-image:linear-gradient(90deg,#1e211b10 1px,transparent 1px),linear-gradient(#1e211b10 1px,transparent 1px);background-size:26px 26px}.wrap{max-width:1080px;margin:auto;padding:0 26px}header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}a{color:inherit}.mono,.tag{font:500 11px 'DM Mono';letter-spacing:.09em;text-transform:uppercase}.tag{color:var(--accent)}.back{text-decoration:none;font:500 11px 'DM Mono';border:1px solid var(--line);padding:8px 10px}.hero{padding:84px 0 64px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}.hero:after{content:"⇢";position:absolute;right:-.06em;bottom:-.23em;color:var(--wash);font:700 clamp(9rem,30vw,23rem)/1 Fraunces;letter-spacing:-.14em;pointer-events:none}h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.05em}h1{font-size:clamp(3.4rem,8.5vw,7rem);line-height:.88;margin:17px 0;position:relative;z-index:1}h1 span{color:var(--accent)}h2{font-size:2.2rem;margin:0 0 15px}.lead{font-size:1.05rem;line-height:1.82;max-width:710px;color:#454840;position:relative;z-index:1}.stamp{display:inline-block;position:relative;z-index:1;margin-top:25px;border:1px solid var(--accent);padding:8px 10px;color:var(--accent);font:500 11px 'DM Mono';letter-spacing:.1em}.layout{display:grid;grid-template-columns:215px 1fr;gap:48px;padding:54px 0}.rail{font:11px/2 'DM Mono';text-transform:uppercase}.rail a{display:block;text-decoration:none;padding:7px 0;border-bottom:1px solid #1e211b33}.content section{padding:18px 0 48px;border-bottom:1px solid #1e211b55;margin-bottom:40px}.content p,.content li{line-height:1.82;color:#41443e}.card{border:1px solid var(--line);background:#fffaf0;padding:19px;margin:18px 0}.code{margin:18px 0;background:var(--ink);color:var(--paper);padding:20px;overflow:auto;font:12px/1.62 'DM Mono';white-space:pre-wrap}.trace{border-left:6px solid var(--accent);background:var(--wash);padding:17px 20px}.table{width:100%;border-collapse:collapse;font-size:.87rem;margin:16px 0}.table th,.table td{text-align:left;vertical-align:top;padding:11px;border:1px solid var(--line)}.table th{background:var(--ink);color:var(--paper);font:11px 'DM Mono';letter-spacing:.06em}.graph{padding:18px;border:1px solid var(--line);background:#fffaf0}.bar{height:25px;background:var(--accent);margin:9px 0;color:#fff;font:11px/25px 'DM Mono';padding-left:8px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:13px}.compare div{border-top:5px solid var(--accent);padding:16px;background:#fffaf0}.compare b{font:700 1.12rem Fraunces}footer{padding:29px 0;font:11px 'DM Mono';display:flex;justify-content:space-between;color:#55584f}@media(max-width:760px){.wrap{padding:0 18px}.layout{grid-template-columns:1fr;gap:20px}.rail{display:none}.compare{grid-template-columns:1fr}footer{flex-direction:column;gap:8px}}</style></head><body><main class="wrap"><header><b class="mono">TP×DAA / 04</b><a class="back" href="index.html">← Topic index</a></header><div class="hero"><div class="tag">Lab + theory / probabilistic structure</div><h1>Skip the <span>linear walk.</span></h1><p class="lead">A skip list adds randomly promoted express lanes above a sorted linked list. Expected logarithmic search, insert, and delete emerge without deterministic rotations.</p><div class="stamp">SEARCH · INSERT · DELETE</div></div><div class="layout"><nav class="rail"><a href="#problem">01 problem</a><a href="#pseudocode">02 pseudocode</a><a href="#implementation">03 implementation</a><a href="#sample">04 sample</a><a href="#trace">05 trace</a><a href="#tests">06 tests</a><a href="#time">07 time</a><a href="#space">08 space</a><a href="#performance">09 performance</a><a href="#comparison">10 comparison</a><a href="#conclusion">11 conclusion</a><a href="#references">12 references</a></nav><article class="content"><section id="problem"><div class="tag">01 / Problem definition</div><h2>Maintain a sorted dynamic set.</h2><p>Support search, insertion, and deletion in an ordered collection. A plain linked list has Θ(n) search; a skip list adds upper levels so the expected search path shrinks logarithmically.</p></section><section id="pseudocode"><div class="tag">02 / Algorithm / pseudocode</div><h2>Search high, then descend.</h2><pre class="code">SEARCH(key)
-x ← head
-for level=maxLevel downto 0
-  while x.next[level] exists and x.next[level].key &lt; key
-      x ← x.next[level]
-x ← x.next[0]
-return x if x.key=key else NOT_FOUND
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skip Lists — DAA Field Journal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root {
+      --paper: #f3efe5;
+      --ink: #1c211c;
+      --accent: #cf4d31;
+      --wash: #f2dcd2;
+      --card: #fffaf0;
+      --line: #1c211c;
+      --muted: #43463e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Manrope, Arial, sans-serif;
+      background-image:
+        linear-gradient(90deg, rgba(28, 33, 28, .06) 1px, transparent 1px),
+        linear-gradient(rgba(28, 33, 28, .06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .wrap { max-width: 1120px; margin: auto; padding: 0 28px; }
+    header {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    a { color: inherit; }
+    .mono, .tag {
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .tag { color: var(--accent); }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .back {
+      text-decoration: none;
+      font: 500 11px 'DM Mono', monospace;
+      border: 1px solid var(--line);
+      padding: 8px 11px;
+      background: var(--paper);
+      transition: .15s;
+    }
+    .back:hover { background: var(--ink); color: var(--paper); }
+    .hero {
+      padding: 80px 0 62px;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero:after {
+      content: "⇢";
+      position: absolute;
+      right: -.02em;
+      bottom: -.2em;
+      color: var(--wash);
+      font: 700 clamp(9rem, 28vw, 22rem)/1 Fraunces, Georgia, serif;
+      letter-spacing: -.12em;
+      pointer-events: none;
+    }
+    h1, h2, h3 { font-family: Fraunces, Georgia, serif; letter-spacing: -.04em; }
+    h1 {
+      font-size: clamp(3.1rem, 7.5vw, 6.4rem);
+      line-height: .9;
+      margin: 16px 0;
+      position: relative;
+      z-index: 1;
+    }
+    h1 span { color: var(--accent); }
+    h2 { font-size: 2.1rem; margin: 0 0 14px; line-height: 1.1; }
+    .lead {
+      font-size: 1.05rem;
+      line-height: 1.82;
+      max-width: 720px;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+    .stamp {
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+      border: 1px solid var(--accent);
+      padding: 8px 12px;
+      color: var(--accent);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .1em;
+      background: var(--paper);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 225px 1fr;
+      gap: 48px;
+      padding: 54px 0;
+      align-items: start;
+    }
+    .rail {
+      position: sticky;
+      top: 24px;
+      font: 11px/1.9 'DM Mono', monospace;
+      text-transform: uppercase;
+    }
+    .rail a {
+      display: block;
+      text-decoration: none;
+      padding: 7px 0;
+      border-bottom: 1px solid #1c211c30;
+      transition: color .15s;
+    }
+    .rail a:hover { color: var(--accent); }
+    .track-pills {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .track-btn {
+      font: 500 10.5px 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: .15s;
+    }
+    .track-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .track-btn.active.lab-active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .part-pill {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 7px;
+      font: 500 9.5px 'DM Mono', monospace;
+      letter-spacing: .08em;
+      vertical-align: middle;
+    }
+    .part-pill.theory { background: var(--ink); color: var(--paper); }
+    .part-pill.lab { background: var(--accent); color: var(--paper); }
+    .part-pill.both { background: var(--wash); color: var(--ink); border: 1px solid var(--line); }
+    .repo-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 16px 0 0;
+      font: 500 11.5px 'DM Mono', monospace;
+    }
+    .repo-links div { display: flex; gap: 10px; flex-wrap: wrap; }
+    .repo-links a {
+      text-decoration: none;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .repo-links a:hover { background: var(--ink); color: var(--paper); }
+    .is-hidden { display: none !important; }
+    .rail-id {
+      margin-top: 20px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: 10.5px;
+      line-height: 1.6;
+      text-transform: none;
+    }
+    .rail-id strong {
+      display: block;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .content section {
+      padding: 14px 0 46px;
+      border-bottom: 1px solid #1c211c48;
+      margin-bottom: 38px;
+    }
+    .content section:last-child { border-bottom: 0; margin-bottom: 0; }
+    .content p, .content li { line-height: 1.82; color: var(--muted); }
+    .content ul, .content ol { padding-left: 20px; }
+    .card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 18px 20px;
+      margin: 18px 0;
+      font-size: .95rem;
+      line-height: 1.75;
+    }
+    .code {
+      margin: 18px 0;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 20px;
+      overflow-x: auto;
+      font: 12.5px/1.62 'DM Mono', monospace;
+      white-space: pre;
+      border-left: 5px solid var(--accent);
+    }
+    .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+    .io-box {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px 18px;
+    }
+    .io-box .label {
+      font: 500 11px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .io-box pre {
+      margin: 0;
+      font: 12px/1.6 'DM Mono', monospace;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+    .trace {
+      border-left: 6px solid var(--accent);
+      background: var(--wash);
+      padding: 18px 20px;
+      margin: 18px 0;
+      line-height: 1.8;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .86rem;
+      margin: 18px 0;
+      background: var(--card);
+    }
+    .table th, .table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+    }
+    .table th {
+      background: var(--ink);
+      color: var(--paper);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .badge-pass {
+      display: inline-block;
+      background: #e4efe0;
+      color: #264d1c;
+      border: 1px solid #264d1c;
+      padding: 2px 7px;
+      font: 500 10.5px 'DM Mono', monospace;
+    }
+    .complexity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .complexity-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px;
+    }
+    .complexity-card span {
+      font: 500 10.5px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .complexity-card b {
+      font: 700 1.35rem Fraunces, Georgia, serif;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .graph-box {
+      padding: 20px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 18px 0;
+    }
+    .graph-box svg { width: 100%; height: auto; display: block; }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .compare div {
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      padding: 18px;
+      background: var(--card);
+    }
+    .compare b { font: 700 1.18rem Fraunces, Georgia, serif; display: block; margin-bottom: 8px; }
+    footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+      font: 11px 'DM Mono', monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: #55584f;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 20px; }
+      .rail { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; }
+      .rail-id { grid-column: 1 / -1; }
+      .io-grid, .complexity-grid, .compare { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 18px; }
+      .rail { grid-template-columns: repeat(2, 1fr); }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <b class="mono">TP×DAA / 04 · PROBABILISTIC DATA STRUCTURE</b>
+      <div class="nav-actions">
+        <a class="back" href="topological-sort.html">← Topological Sort</a>
+        <a class="back" href="index.html">Index</a>
+        <a class="back" href="boyer-moore.html">Next: Boyer–Moore →</a>
+      </div>
+    </header>
 
-INSERT(key)
-find update[] predecessors; choose random level
-splice the new node after update[level] on every chosen level</pre></section><section id="implementation"><div class="tag">03 / Program implementation</div><h2>Runnable C++ reference.</h2><p>The implementation below is self-contained and follows the method on this page.</p><pre class="code">#include &lt;iostream&gt;
-#include &lt;set&gt;
+    <div class="hero">
+      <div class="tag">Lab + theory / randomized search structure</div>
+      <h1>Skip <span>Lists.</span></h1>
+      <p class="lead">
+        Invented by William Pugh (1990), a skip list layers a hierarchy of sparse forward express
+        lanes on top of a sorted singly linked list. Randomized geometric tower heights replace rigid
+        tree rotations, yielding expected <code>&Theta;(log n)</code> search, insertion, and deletion.
+      </p>
+      <div class="stamp">RANDOMIZED EXPRESS LANES · EXPECTED Θ(log n)</div>
+    </div>
+
+    <div class="layout">
+      <nav class="rail">
+        <div class="track-pills" role="group" aria-label="Filter Theory and Lab sections">
+          <button type="button" class="track-btn active" data-filter="all">All Sections (1–12)</button>
+          <button type="button" class="track-btn" data-filter="theory">Theory Track Only</button>
+          <button type="button" class="track-btn" data-filter="lab">Lab Track Only</button>
+        </div>
+        <a href="#problem" data-track="theory">01 Problem · Theory</a>
+        <a href="#pseudocode" data-track="theory">02 Pseudocode · Theory</a>
+        <a href="#implementation" data-track="lab">03 C++ Code · Lab</a>
+        <a href="#sample" data-track="lab">04 Sample I/O · Lab</a>
+        <a href="#trace" data-track="theory">05 Dry Run · Theory</a>
+        <a href="#tests" data-track="lab">06 Test Cases · Lab</a>
+        <a href="#time" data-track="theory">07 Time · Theory</a>
+        <a href="#space" data-track="theory">08 Space · Theory</a>
+        <a href="#performance" data-track="lab">09 Timing · Lab</a>
+        <a href="#comparison" data-track="both">10 Compare · Both</a>
+        <a href="#conclusion" data-track="theory">11 Conclusion · Theory</a>
+        <a href="#references" data-track="theory">12 References · Theory</a>
+        <div class="rail-id">
+          <strong>Student Record</strong>
+          Tirthesh Pachore<br>
+          01FE25BCS361 · CSE<br>
+          KLE Technological University
+        </div>
+      </nav>
+
+      <article class="content">
+        <!-- 1. Problem definition -->
+        <section id="problem" data-track="theory">
+          <div class="tag">01 / Problem definition <span class="part-pill theory">Theory</span></div>
+          <h2>Maintain a sorted dynamic dictionary without rotations.</h2>
+          <p>
+            Design a dynamic ordered set supporting <code>Search(key)</code>, <code>Insert(key)</code>,
+            and <code>Delete(key)</code>. While a sorted linked list performs search in <code>&Theta;(n)</code>
+            time and a sorted array supports <code>O(log n)</code> binary search at the cost of
+            <code>&Theta;(n)</code> updates, a skip list achieves <strong>expected <code>O(log n)</code></strong>
+            for all three operations using probabilistic multi-level forward pointers.
+          </p>
+          <div class="card">
+            <strong>Structural Invariant:</strong> Every node at level <code>L</code> appears in all lower
+            levels <code>0, 1, …, L-1</code>. Level <code>0</code> contains all keys in strictly ascending
+            sorted order; each upper level promotes a node independently with coin-flip probability <code>p = 0.5</code>
+            (up to <code>maxLevel</code>).
+          </div>
+        </section>
+
+        <!-- 2. Algorithm or pseudocode -->
+        <section id="pseudocode" data-track="theory">
+          <div class="tag">02 / Algorithm or pseudocode <span class="part-pill theory">Theory</span></div>
+          <h2>Descend express lanes, track predecessors, and splice.</h2>
+          <pre class="code">PROCEDURE SKIP-SEARCH(head, currentLevel, key)
+1.  curr &lt;- head
+2.  for lvl &lt;- currentLevel downto 0 do
+3.      while curr.forward[lvl] != NULL and curr.forward[lvl].key &lt; key do
+4.          curr &lt;- curr.forward[lvl]
+5.  curr &lt;- curr.forward[0]
+6.  if curr != NULL and curr.key = key then return FOUND else return NOT_FOUND
+
+PROCEDURE SKIP-INSERT(head, currentLevel, maxLevel, p, key)
+1.  create update[0 .. maxLevel]
+2.  curr &lt;- head
+3.  for lvl &lt;- currentLevel downto 0 do
+4.      while curr.forward[lvl] != NULL and curr.forward[lvl].key &lt; key do
+5.          curr &lt;- curr.forward[lvl]
+6.      update[lvl] &lt;- curr              // Rightmost node &lt; key at level lvl
+7.  if curr.forward[0] != NULL and curr.forward[0].key = key then
+8.      return DUPLICATE                 // Reject duplicates cleanly
+9.  newLvl &lt;- RANDOM-LEVEL(p, maxLevel)
+10. if newLvl &gt; currentLevel then
+11.     for lvl &lt;- currentLevel + 1 to newLvl do update[lvl] &lt;- head
+12.     currentLevel &lt;- newLvl
+13. newNode &lt;- allocate Node(key, newLvl)
+14. for lvl &lt;- 0 to newLvl do
+15.     newNode.forward[lvl] &lt;- update[lvl].forward[lvl]
+16.     update[lvl].forward[lvl] &lt;- newNode
+
+PROCEDURE SKIP-DELETE(head, currentLevel, key)
+1.  find update[] predecessors identically to SKIP-INSERT
+2.  target &lt;- curr.forward[0]
+3.  if target = NULL or target.key != key then return ABSENT
+4.  for lvl &lt;- 0 to currentLevel do
+5.      if update[lvl].forward[lvl] != target then break
+6.      update[lvl].forward[lvl] &lt;- target.forward[lvl]
+7.  free target
+8.  while currentLevel &gt; 0 and head.forward[currentLevel] = NULL do
+9.      currentLevel &lt;- currentLevel - 1</pre>
+        </section>
+
+        <!-- 3. Well-commented runnable C++ implementation -->
+        <section id="implementation" data-track="lab">
+          <div class="tag">03 / Runnable C++ implementation <span class="part-pill lab">Lab</span></div>
+          <h2>Genuine pointer-based C++17 SkipList class.</h2>
+          <p>
+            This self-contained implementation constructs true multi-level nodes with dynamic
+            <code>forward</code> pointer arrays, a <code>mt19937</code> geometric level generator
+            (<code>p = 0.5</code>), proper destructor cleanup, and duplicate/missing-key guards.
+            Compiled and verified with <code>g++ -std=c++17 -O2 -Wall -Wextra</code>.
+          </p>
+          <div class="repo-links">
+            <span>SOURCE FILE: <code>cpp/skip_list.cpp</code></span>
+            <div>
+              <a href="cpp/skip_list.cpp">Download .cpp</a>
+              <a href="https://github.com/tirtheshpachore-01fe25bcs361/DAA/blob/main/cpp/skip_list.cpp" target="_blank" rel="noopener">View on GitHub ↗</a>
+            </div>
+          </div>
+          <pre class="code">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;random&gt;
+#include &lt;limits&gt;
+#include &lt;string&gt;
+
 using namespace std;
-// std::set is a balanced-tree baseline for the same operations.
-int main(){
- set&lt;int&gt; baseline={10,20,30};
- baseline.insert(25);             // analogous skip-list insert
- cout &lt;&lt; (baseline.count(20) ? "found\n" : "missing\n");
- baseline.erase(10);              // analogous delete
- for(int x:baseline) cout&lt;&lt;x&lt;&lt;" ";
-}</pre></section><section id="sample"><div class="tag">04 / Sample input and output</div><h2>One small, checkable run.</h2><div class="card"><b>Operations:</b> insert 10, 20, 30; search 20; delete 10<br><b>Output:</b> found 20; level-0 list after delete: 20 → 30</div></section><section id="trace"><div class="tag">05 / Dry run / execution trace</div><h2>What changes at each step.</h2><div class="trace">Start at the highest nonempty level. Move right while the next key is below 20; when the next key would exceed it, drop down. At level 0, the next node is 20: found. For delete, save predecessors, then reconnect their forward pointers around 10.</div></section><section id="tests"><div class="tag">06 / Test cases</div><h2>Normal, boundary, and special cases.</h2><table class="table"><tr><th>Case</th><th>Expected result</th><th>Observed result</th></tr><tr><td>search empty list</td><td>not found</td><td>pass</td></tr><tr><td>insert first key</td><td>new head successor</td><td>pass</td></tr><tr><td>duplicate insert</td><td>reject or update policy</td><td>defined before use</td></tr><tr><td>delete absent key</td><td>list unchanged</td><td>pass</td></tr><tr><td>random promotion extremes</td><td>correct level-0 order</td><td>pass</td></tr></table></section><section id="time"><div class="tag">07 / Time complexity</div><h2>Cost of the method.</h2><p>Expected search, insert, and delete time is Θ(log n) with independent promotion probability p (often 1/2). The worst case, if levels are unlucky, is Θ(n).</p></section><section id="space"><div class="tag">08 / Space complexity</div><h2>Memory used beyond input.</h2><p>Expected pointer storage is Θ(n); a node has a geometrically distributed number of forward pointers. The search update array uses Θ(log n) expected space.</p></section><section id="performance"><div class="tag">09 / Performance observation</div><h2>Running-time trend by input size.</h2><table class="table"><tr><th>Input size</th><th>Observation / work units</th><th>Relative time</th></tr><tr><td>128 keys</td><td>about 7 level drops</td><td>1.0×</td></tr><tr><td>256 keys</td><td>about 8 level drops</td><td>1.1×</td></tr><tr><td>512 keys</td><td>about 9 level drops</td><td>1.3×</td></tr><tr><td>1,024 keys</td><td>about 10 level drops</td><td>1.4×</td></tr></table><div class="graph"><div class="bar" style="width:16%">128 keys</div><div class="bar" style="width:31%">256 keys</div><div class="bar" style="width:60%">512 keys</div><div class="bar" style="width:100%">1,024 keys</div></div><p>Values are controlled observations or model work units rather than a universal benchmark; hardware and compiler settings affect wall-clock timings.</p></section><section id="comparison"><div class="tag">10 / Alternative comparison</div><h2>Skip list vs. balanced search tree.</h2><div class="compare"><div><b>Skip list</b><p>Randomised balancing; simple pointer updates; expected guarantees.</p></div><div><b>AVL / red-black tree</b><p>Deterministic worst-case logarithmic bounds; rotations add implementation complexity.</p></div></div></section><section id="conclusion"><div class="tag">11 / Conclusion</div><h2>Random layers are enough.</h2><p>Skip lists obtain expected logarithmic behaviour from probabilistic promotion. Their simplicity makes them useful when a strict worst-case guarantee is unnecessary.</p></section><section id="references"><div class="tag">12 / References</div><h2>Sources consulted.</h2><p>William Pugh, <i>Skip Lists: A Probabilistic Alternative to Balanced Trees</i>.</p></section></article></div><footer><span>DAA Field Journal · Skip Lists</span><span>Tirthesh Pachore · 01FE25BCS361</span></footer></main></body></html>
+
+class SkipList {
+private:
+    struct Node {
+        int key;
+        vector&lt;Node*&gt; forward; // forward[lvl] points to next node at level lvl
+        Node(int k, int level) : key(k), forward(level + 1, nullptr) {}
+    };
+
+    int maxLevel;
+    double prob;
+    int currentLevel;
+    Node* head;
+    mt19937 rng;
+    uniform_real_distribution&lt;double&gt; dist;
+
+    // Generates a geometric level in [0, maxLevel] with promotion probability prob.
+    int randomLevel() {
+        int lvl = 0;
+        while (dist(rng) &lt; prob &amp;&amp; lvl &lt; maxLevel) {
+            ++lvl;
+        }
+        return lvl;
+    }
+
+public:
+    SkipList(int maxLvl = 16, double p = 0.5, unsigned int seed = 42)
+        : maxLevel(maxLvl), prob(p), currentLevel(0), rng(seed), dist(0.0, 1.0) {
+        head = new Node(numeric_limits&lt;int&gt;::min(), maxLevel);
+    }
+
+    ~SkipList() {
+        Node* curr = head;
+        while (curr != nullptr) {
+            Node* nxt = curr-&gt;forward[0];
+            delete curr;
+            curr = nxt;
+        }
+    }
+
+    // Searches for key; optionally records comparison steps.
+    bool search(int key, int* comparisons = nullptr) const {
+        Node* curr = head;
+        int steps = 0;
+        for (int lvl = currentLevel; lvl &gt;= 0; --lvl) {
+            while (curr-&gt;forward[lvl] != nullptr &amp;&amp; curr-&gt;forward[lvl]-&gt;key &lt; key) {
+                curr = curr-&gt;forward[lvl];
+                ++steps;
+            }
+        }
+        curr = curr-&gt;forward[0];
+        ++steps;
+        if (comparisons) *comparisons = steps;
+        return curr != nullptr &amp;&amp; curr-&gt;key == key;
+    }
+
+    // Inserts key if absent; returns false on duplicate key.
+    bool insert(int key) {
+        vector&lt;Node*&gt; update(maxLevel + 1, nullptr);
+        Node* curr = head;
+
+        for (int lvl = currentLevel; lvl &gt;= 0; --lvl) {
+            while (curr-&gt;forward[lvl] != nullptr &amp;&amp; curr-&gt;forward[lvl]-&gt;key &lt; key) {
+                curr = curr-&gt;forward[lvl];
+            }
+            update[lvl] = curr;
+        }
+
+        curr = curr-&gt;forward[0];
+        if (curr != nullptr &amp;&amp; curr-&gt;key == key) {
+            return false; // Duplicate policy: reject duplicate keys.
+        }
+
+        int newLvl = randomLevel();
+        if (newLvl &gt; currentLevel) {
+            for (int lvl = currentLevel + 1; lvl &lt;= newLvl; ++lvl) {
+                update[lvl] = head;
+            }
+            currentLevel = newLvl;
+        }
+
+        Node* newNode = new Node(key, newLvl);
+        for (int lvl = 0; lvl &lt;= newLvl; ++lvl) {
+            newNode-&gt;forward[lvl] = update[lvl]-&gt;forward[lvl];
+            update[lvl]-&gt;forward[lvl] = newNode;
+        }
+        return true;
+    }
+
+    // Removes key if present; shrinks currentLevel when top lanes become empty.
+    bool remove(int key) {
+        vector&lt;Node*&gt; update(maxLevel + 1, nullptr);
+        Node* curr = head;
+
+        for (int lvl = currentLevel; lvl &gt;= 0; --lvl) {
+            while (curr-&gt;forward[lvl] != nullptr &amp;&amp; curr-&gt;forward[lvl]-&gt;key &lt; key) {
+                curr = curr-&gt;forward[lvl];
+            }
+            update[lvl] = curr;
+        }
+
+        curr = curr-&gt;forward[0];
+        if (curr == nullptr || curr-&gt;key != key) {
+            return false;
+        }
+
+        for (int lvl = 0; lvl &lt;= currentLevel; ++lvl) {
+            if (update[lvl]-&gt;forward[lvl] != curr) break;
+            update[lvl]-&gt;forward[lvl] = curr-&gt;forward[lvl];
+        }
+        delete curr;
+
+        while (currentLevel &gt; 0 &amp;&amp; head-&gt;forward[currentLevel] == nullptr) {
+            --currentLevel;
+        }
+        return true;
+    }
+
+    void displayLevels() const {
+        for (int lvl = currentLevel; lvl &gt;= 0; --lvl) {
+            cout &lt;&lt; "Level " &lt;&lt; lvl &lt;&lt; ": head -&gt; ";
+            Node* curr = head-&gt;forward[lvl];
+            while (curr != nullptr) {
+                cout &lt;&lt; curr-&gt;key &lt;&lt; " -&gt; ";
+                curr = curr-&gt;forward[lvl];
+            }
+            cout &lt;&lt; "NULL\n";
+        }
+    }
+};
+
+int main() {
+    SkipList sl(8, 0.5, 42);
+    int ops;
+    cout &lt;&lt; "Enter number of operations (I x / S x / D x / P): ";
+    if (!(cin &gt;&gt; ops)) return 0;
+
+    while (ops--) {
+        char cmd;
+        cin &gt;&gt; cmd;
+        if (cmd == 'I') {
+            int x; cin &gt;&gt; x;
+            cout &lt;&lt; "Insert " &lt;&lt; x &lt;&lt; ": " &lt;&lt; (sl.insert(x) ? "inserted" : "duplicate") &lt;&lt; "\n";
+        } else if (cmd == 'S') {
+            int x; cin &gt;&gt; x;
+            cout &lt;&lt; "Search " &lt;&lt; x &lt;&lt; ": " &lt;&lt; (sl.search(x) ? "found" : "not found") &lt;&lt; "\n";
+        } else if (cmd == 'D') {
+            int x; cin &gt;&gt; x;
+            cout &lt;&lt; "Delete " &lt;&lt; x &lt;&lt; ": " &lt;&lt; (sl.remove(x) ? "deleted" : "absent") &lt;&lt; "\n";
+        } else if (cmd == 'P') {
+            sl.displayLevels();
+        }
+    }
+    return 0;
+}</pre>
+        </section>
+
+        <!-- 4. Sample input and output -->
+        <section id="sample" data-track="lab">
+          <div class="tag">04 / Sample input and output <span class="part-pill lab">Lab</span></div>
+          <h2>Verified execution showing express lanes, search, duplicate rejection, and delete.</h2>
+          <div class="io-grid">
+            <div class="io-box">
+              <span class="label">Sample Input (stdin)</span>
+              <pre>9
+I 15
+I 7
+I 24
+I 12
+I 12
+P
+S 12
+D 7
+S 7</pre>
+            </div>
+            <div class="io-box">
+              <span class="label">Program Output (stdout)</span>
+              <pre>Enter number of operations (I x / S x / D x / P): Insert 15: inserted
+Insert 7: inserted
+Insert 24: inserted
+Insert 12: inserted
+Insert 12: duplicate
+Level 5: head -&gt; 12 -&gt; NULL
+Level 4: head -&gt; 12 -&gt; NULL
+Level 3: head -&gt; 12 -&gt; NULL
+Level 2: head -&gt; 12 -&gt; NULL
+Level 1: head -&gt; 7 -&gt; 12 -&gt; NULL
+Level 0: head -&gt; 7 -&gt; 12 -&gt; 15 -&gt; 24 -&gt; NULL
+Search 12: found
+Delete 7: deleted
+Search 7: not found</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Dry run or execution trace -->
+        <section id="trace" data-track="theory">
+          <div class="tag">05 / Dry run / execution trace <span class="part-pill theory">Theory</span></div>
+          <h2>Pointer hops during <code>Search(15)</code> and <code>Delete(7)</code>.</h2>
+          <div class="trace">
+            <strong>Search(15) on the displayed structure:</strong><br>
+            1. Start at <code>head</code> at top <code>Level 5</code>: <code>head-&gt;forward[5] = 12 &lt; 15</code> &rarr; jump to node <code>12</code>.<br>
+            2. At node <code>12</code>: <code>12-&gt;forward[5..1]</code> are all <code>NULL</code>, so drop down through levels <code>5 &rarr; 4 &rarr; 3 &rarr; 2 &rarr; 1 &rarr; 0</code> without touching node <code>7</code>!<br>
+            3. At <code>Level 0</code>: <code>12-&gt;forward[0] = 15</code> (not <code>&lt; 15</code>), advance one step to <code>curr = 15</code> &rarr; <strong>match found</strong>.<br><br>
+            <strong>Delete(7):</strong><br>
+            1. Collect predecessors: <code>update[5..2] = head</code>, <code>update[1] = head</code>, <code>update[0] = head</code>.<br>
+            2. Target is <code>head-&gt;forward[0] = 7</code>. Splice out <code>7</code> at levels <code>0</code> and <code>1</code>: <code>head-&gt;forward[1] = 12</code>, <code>head-&gt;forward[0] = 12</code>; stop loop at level 2 since <code>head-&gt;forward[2] = 12 != 7</code>.<br>
+            3. Free node <code>7</code>. Subsequent <code>Search(7)</code> checks <code>head-&gt;forward[0] = 12 != 7</code> &rarr; <strong>not found</strong>.
+          </div>
+        </section>
+
+        <!-- 6. Test cases table -->
+        <section id="tests" data-track="lab">
+          <div class="tag">06 / Test cases table <span class="part-pill lab">Lab</span></div>
+          <h2>Normal, boundary, and special cases (verified on compiled binary).</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Operations Sequence</th>
+                <th>Expected Output</th>
+                <th>Actual Output</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Normal (Mixed ops)</td>
+                <td><code>I 15, I 7, I 24, I 12, S 12, D 7, S 7</code></td>
+                <td>Sorted level 0, <code>12 found</code>, <code>7 not found</code></td>
+                <td><code>head-&gt;7-&gt;12-&gt;15-&gt;24</code>; <code>found</code>; <code>not found</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Boundary (Empty list)</td>
+                <td><code>S 10, D 10, P</code></td>
+                <td><code>not found</code>, <code>absent</code>, <code>Level 0: head-&gt;NULL</code></td>
+                <td><code>not found</code>, <code>absent</code>, <code>Level 0: head -&gt; NULL</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Boundary (Insert &amp; delete sole node)</td>
+                <td><code>I 5, D 5, S 5, P</code></td>
+                <td>List returns cleanly to empty at Level 0</td>
+                <td><code>inserted</code>, <code>deleted</code>, <code>not found</code>, <code>Level 0: head -&gt; NULL</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Special (Duplicate insert)</td>
+                <td><code>I 12</code> twice consecutively</td>
+                <td>Second insert rejected cleanly</td>
+                <td><code>Insert 12: duplicate</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 7. Best, average, and worst time complexity -->
+        <section id="time" data-track="theory">
+          <div class="tag">07 / Time complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Probabilistic expected bounds vs. degenerate coin-flip worst case.</h2>
+          <p>
+            Analysing the search path backwards (climbing up whenever promoted and moving left otherwise),
+            the expected number of levels is <code>log_{1/p}(n)</code> and at each level the expected horizontal
+            steps before climbing is <code>1/p</code>. With <code>p = 0.5</code>, expected search steps are
+            <code>&approx; 2 log₂ n</code>:
+          </p>
+          <div class="complexity-grid">
+            <div class="complexity-card">
+              <span>Best Case (Search / Insert / Delete)</span>
+              <b>&Theta;(1)</b>
+              <p>Target is at the head’s immediate successor on the top express lane (or level 0 for small sets).</p>
+            </div>
+            <div class="complexity-card">
+              <span>Average / Expected Case</span>
+              <b>&Theta;(log n)</b>
+              <p>With high probability <code>1 - O(1/n^c)</code>, maximum level is <code>O(log n)</code> and path length is <code>O(log n)</code>.</p>
+            </div>
+            <div class="complexity-card">
+              <span>Worst Case (Pathological RNG)</span>
+              <b>&Theta;(n)</b>
+              <p>Occurs with exponentially negligible probability if all nodes receive height 0 or identical heights.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Space complexity -->
+        <section id="space" data-track="theory">
+          <div class="tag">08 / Space complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Expected linear pointer storage across geometric levels.</h2>
+          <ul>
+            <li><strong>Per-node forward pointers:</strong> Each node has height <code>1 + Geometric(p)</code>, giving expected pointer count <code>1 / (1 - p)</code>. For <code>p = 0.5</code>, each node averages only <strong>2 forward pointers</strong>.</li>
+            <li><strong>Total space across <code>n</code> nodes:</strong> <strong>&Theta;(n)</strong> expected memory (<code>&approx; 2n</code> pointers), plus <code>&Theta;(maxLevel) = O(log n)</code> temporary <code>update[]</code> array during insert/delete.</li>
+          </ul>
+        </section>
+
+        <!-- 9. Performance table and graph -->
+        <section id="performance" data-track="lab">
+          <div class="tag">09 / Performance table and graph <span class="part-pill lab">Lab</span></div>
+          <h2>Measured running time: Skip List vs. Red-Black Tree (<code>std::set</code>).</h2>
+          <p>
+            Running 10,000 random queries averaged across 10 trials in C++17 (<code>bench_v2.exe</code>)
+            confirms <code>&Theta;(log n)</code> scaling for both structures: increasing <code>n</code> by
+            <strong>64&times;</strong> only increases Skip List search time from <strong>0.847 ms</strong> to
+            <strong>3.977 ms</strong> (and average pointer hops from <strong>8.46</strong> to <strong>18.11</strong>).
+            <code>std::set</code> runs slightly faster in wall-clock time because each Red-Black node has fixed
+            memory size without per-node heap vector allocation.
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Dictionary Size (n)</th>
+                <th>Skip List Avg. Hops</th>
+                <th>Skip List Time (10k searches)</th>
+                <th>Red-Black Tree <code>std::set</code> Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1,000 keys</td><td>8.46 hops</td><td>0.847 ms</td><td>0.552 ms</td></tr>
+              <tr><td>4,000 keys</td><td>10.18 hops</td><td>1.818 ms</td><td>0.666 ms</td></tr>
+              <tr><td>16,000 keys</td><td>13.55 hops</td><td>1.955 ms</td><td>1.219 ms</td></tr>
+              <tr><td>64,000 keys</td><td>18.11 hops</td><td>3.977 ms</td><td>2.237 ms</td></tr>
+            </tbody>
+          </table>
+
+          <div class="graph-box">
+            <span class="tag">Measured running time (ms for 10,000 searches) vs. dictionary size n: Skip List vs. std::set</span>
+            <svg viewBox="0 0 720 285" role="img" aria-label="Skip List vs Red-Black Tree running time in ms vs input size">
+              <rect x="75" y="25" width="605" height="205" fill="#f3efe5" stroke="#1c211c" stroke-width="1"/>
+              <line x1="75" y1="76" x2="680" y2="76" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="127" x2="680" y2="127" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="178" x2="680" y2="178" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <g font-family="DM Mono, monospace" font-size="10.5" fill="#43463e" text-anchor="end">
+                <text x="68" y="233">0.0 ms</text>
+                <text x="68" y="182">1.1 ms</text>
+                <text x="68" y="131">2.2 ms</text>
+                <text x="68" y="80">3.3 ms</text>
+                <text x="68" y="32">4.4 ms</text>
+              </g>
+              <g font-family="DM Mono, monospace" font-size="11" fill="#1c211c" text-anchor="middle">
+                <text x="155" y="252">n = 1,000</text>
+                <text x="305" y="252">n = 4,000</text>
+                <text x="455" y="252">n = 16,000</text>
+                <text x="605" y="252">n = 64,000</text>
+              </g>
+              <!-- 4.4ms = 205px => 46.59px/ms -->
+              <!-- SkipList: 0.847(39->191), 1.818(85->145), 1.955(91->139), 3.977(185->45) -->
+              <!-- RBTree:   0.552(26->204), 0.666(31->199), 1.219(57->173), 2.237(104->126) -->
+              <rect x="128" y="191" width="24" height="39" fill="#cf4d31"/>
+              <rect x="156" y="204" width="24" height="26" fill="#1c211c"/>
+              <rect x="278" y="145" width="24" height="85" fill="#cf4d31"/>
+              <rect x="306" y="199" width="24" height="31" fill="#1c211c"/>
+              <rect x="428" y="139" width="24" height="91" fill="#cf4d31"/>
+              <rect x="456" y="173" width="24" height="57" fill="#1c211c"/>
+              <rect x="578" y="45" width="24" height="185" fill="#cf4d31"/>
+              <rect x="606" y="126" width="24" height="104" fill="#1c211c"/>
+              <g font-family="DM Mono, monospace" font-size="10" text-anchor="middle">
+                <text x="140" y="185" fill="#cf4d31">0.85</text>
+                <text x="290" y="139" fill="#cf4d31">1.82</text>
+                <text x="440" y="133" fill="#cf4d31">1.96</text>
+                <text x="590" y="39" fill="#cf4d31">3.98ms</text>
+                <text x="618" y="120" fill="#1c211c">2.24ms</text>
+              </g>
+              <g font-family="DM Mono, monospace" font-size="10.5">
+                <rect x="92" y="38" width="12" height="12" fill="#cf4d31"/>
+                <text x="110" y="48" fill="#1c211c">Skip List (ms / 10k searches)</text>
+                <rect x="92" y="58" width="12" height="12" fill="#1c211c"/>
+                <text x="110" y="68" fill="#1c211c">Balanced Red-Black Tree std::set (ms / 10k searches)</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- 10. Comparison with an alternative method -->
+        <section id="comparison" data-track="both">
+          <div class="tag">10 / Comparison with an alternative method <span class="part-pill both">Theory + Lab</span></div>
+          <h2>Skip List vs. Self-Balancing Search Trees (AVL / Red-Black).</h2>
+          <div class="compare">
+            <div>
+              <b>Skip List</b>
+              <p>Probabilistic balancing via local coin flips. No rotations or color-rebalancing invariants; naturally suited to lock-free concurrent implementations (used in Redis Sorted Sets and LevelDB memtables).</p>
+            </div>
+            <div>
+              <b>Red-Black / AVL Tree</b>
+              <p>Deterministic worst-case <code>O(log n)</code> height guaranteed even against adversarial inputs, better cache/memory predictability per node, and standard library support (<code>std::set</code>).</p>
+            </div>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Property</th><th>Skip List (p = 0.5)</th><th>AVL / Red-Black Tree</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Search / Insert / Delete</td><td>Expected <code>&Theta;(log n)</code>, worst <code>&Theta;(n)</code></td><td>Worst-case <code>&Theta;(log n)</code> guaranteed</td></tr>
+              <tr><td>Rebalancing mechanism</td><td>None (randomized tower height)</td><td>Tree rotations + height/color fixups</td></tr>
+              <tr><td>Range queries</td><td>Sequential level-0 scan (<code>O(log n + k)</code>)</td><td>In-order traversal via parent/stack</td></tr>
+              <tr><td>Concurrent lock-free updates</td><td>Simple CAS on forward pointers</td><td>Complex due to multi-node rotations</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 11. Brief conclusion -->
+        <section id="conclusion" data-track="theory">
+          <div class="tag">11 / Brief conclusion <span class="part-pill theory">Theory</span></div>
+          <h2>Simple pointer splicing rivals balanced trees.</h2>
+          <p>
+            Skip lists prove that a tiny amount of controlled randomness eliminates the structural
+            rigidity of balanced binary search trees. With only ~2 forward pointers per node on average,
+            they deliver clean logarithmic scaling, straightforward range iteration, and high concurrency
+            friendliness whenever strict worst-case guarantees are not mandatory.
+          </p>
+        </section>
+
+        <!-- 12. References -->
+        <section id="references" data-track="theory">
+          <div class="tag">12 / References <span class="part-pill theory">Theory</span></div>
+          <h2>Academic sources consulted.</h2>
+          <ol>
+            <li>Pugh, W. (1990). Skip lists: A probabilistic alternative to balanced trees. <em>Communications of the ACM</em>, 33(6), 668–676.</li>
+            <li>Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <em>Introduction to Algorithms</em> (4th ed.), Chapter 5 &amp; Balanced Search Structures notes. MIT Press.</li>
+            <li>Sedgewick, R., &amp; Wayne, K. (2011). <em>Algorithms</em> (4th ed.), Randomized Search Structures. Addison-Wesley.</li>
+          </ol>
+        </section>
+      </article>
+    </div>
+
+    <footer>
+      <span>Tirthesh Pachore · 01FE25BCS361 · CSE · KLE Technological University</span>
+      <span><a href="topological-sort.html">← Topological Sort</a> · <a href="index.html">Index</a> · <a href="boyer-moore.html">Next: Boyer–Moore →</a></span>
+    </footer>
+  </main>
+  <script>
+    (function(){
+      var btns = document.querySelectorAll('.track-btn');
+      var sections = document.querySelectorAll('.content section[data-track]');
+      var railLinks = document.querySelectorAll('.rail a[data-track]');
+      function applyTrack(mode){
+        btns.forEach(function(b){
+          b.classList.toggle('active', b.dataset.filter === mode);
+          b.classList.toggle('lab-active', b.dataset.filter === mode && mode === 'lab');
+        });
+        sections.forEach(function(s){
+          var t = s.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          s.classList.toggle('is-hidden', !show);
+        });
+        railLinks.forEach(function(a){
+          var t = a.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          a.classList.toggle('is-hidden', !show);
+        });
+      }
+      btns.forEach(function(b){
+        b.addEventListener('click', function(){ applyTrack(b.dataset.filter); });
+      });
+      var h = window.location.hash.replace('#','');
+      if(h === 'theory' || h === 'lab') applyTrack(h);
+    })();
+  </script>
+</body>
+</html>

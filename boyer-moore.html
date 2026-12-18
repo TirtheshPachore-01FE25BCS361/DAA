@@ -1,21 +1,898 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boyer–Moore — DAA Field Journal</title><style>@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap');
-:root{--paper:#f5f0e7;--ink:#1e211b;--accent:#bd543d;--wash:#f1cfc4;--line:#1e211b}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif;background-image:linear-gradient(90deg,#1e211b10 1px,transparent 1px),linear-gradient(#1e211b10 1px,transparent 1px);background-size:26px 26px}.wrap{max-width:1080px;margin:auto;padding:0 26px}header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}a{color:inherit}.mono,.tag{font:500 11px 'DM Mono';letter-spacing:.09em;text-transform:uppercase}.tag{color:var(--accent)}.back{text-decoration:none;font:500 11px 'DM Mono';border:1px solid var(--line);padding:8px 10px}.hero{padding:84px 0 64px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}.hero:after{content:"↠";position:absolute;right:-.06em;bottom:-.23em;color:var(--wash);font:700 clamp(9rem,30vw,23rem)/1 Fraunces;letter-spacing:-.14em;pointer-events:none}h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.05em}h1{font-size:clamp(3.4rem,8.5vw,7rem);line-height:.88;margin:17px 0;position:relative;z-index:1}h1 span{color:var(--accent)}h2{font-size:2.2rem;margin:0 0 15px}.lead{font-size:1.05rem;line-height:1.82;max-width:710px;color:#454840;position:relative;z-index:1}.stamp{display:inline-block;position:relative;z-index:1;margin-top:25px;border:1px solid var(--accent);padding:8px 10px;color:var(--accent);font:500 11px 'DM Mono';letter-spacing:.1em}.layout{display:grid;grid-template-columns:215px 1fr;gap:48px;padding:54px 0}.rail{font:11px/2 'DM Mono';text-transform:uppercase}.rail a{display:block;text-decoration:none;padding:7px 0;border-bottom:1px solid #1e211b33}.content section{padding:18px 0 48px;border-bottom:1px solid #1e211b55;margin-bottom:40px}.content p,.content li{line-height:1.82;color:#41443e}.card{border:1px solid var(--line);background:#fffaf0;padding:19px;margin:18px 0}.code{margin:18px 0;background:var(--ink);color:var(--paper);padding:20px;overflow:auto;font:12px/1.62 'DM Mono';white-space:pre-wrap}.trace{border-left:6px solid var(--accent);background:var(--wash);padding:17px 20px}.table{width:100%;border-collapse:collapse;font-size:.87rem;margin:16px 0}.table th,.table td{text-align:left;vertical-align:top;padding:11px;border:1px solid var(--line)}.table th{background:var(--ink);color:var(--paper);font:11px 'DM Mono';letter-spacing:.06em}.graph{padding:18px;border:1px solid var(--line);background:#fffaf0}.bar{height:25px;background:var(--accent);margin:9px 0;color:#fff;font:11px/25px 'DM Mono';padding-left:8px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:13px}.compare div{border-top:5px solid var(--accent);padding:16px;background:#fffaf0}.compare b{font:700 1.12rem Fraunces}footer{padding:29px 0;font:11px 'DM Mono';display:flex;justify-content:space-between;color:#55584f}@media(max-width:760px){.wrap{padding:0 18px}.layout{grid-template-columns:1fr;gap:20px}.rail{display:none}.compare{grid-template-columns:1fr}footer{flex-direction:column;gap:8px}}</style></head><body><main class="wrap"><header><b class="mono">TP×DAA / 05</b><a class="back" href="index.html">← Topic index</a></header><div class="hero"><div class="tag">Lab + theory / string processing</div><h1>Read from the <span>right.</span></h1><p class="lead">Boyer–Moore aligns a pattern against text but compares from the pattern’s rightmost character. A mismatch can shift the whole pattern multiple positions using preprocessed knowledge.</p><div class="stamp">BAD CHARACTER HEURISTIC</div></div><div class="layout"><nav class="rail"><a href="#problem">01 problem</a><a href="#pseudocode">02 pseudocode</a><a href="#implementation">03 implementation</a><a href="#sample">04 sample</a><a href="#trace">05 trace</a><a href="#tests">06 tests</a><a href="#time">07 time</a><a href="#space">08 space</a><a href="#performance">09 performance</a><a href="#comparison">10 comparison</a><a href="#conclusion">11 conclusion</a><a href="#references">12 references</a></nav><article class="content"><section id="problem"><div class="tag">01 / Problem definition</div><h2>Find a pattern in text.</h2><p>Given text T of length n and pattern P of length m, report every starting position where P occurs. The bad-character rule moves P so that a mismatching text character aligns with its last occurrence in P, or passes it.</p></section><section id="pseudocode"><div class="tag">02 / Algorithm / pseudocode</div><h2>Compare right to left, then shift.</h2><pre class="code">BAD-CHARACTER-SEARCH(T,P)
-last[c] ← −1 for every character c
-for j=0 to m−1: last[P[j]]←j
-s←0
-while s≤n−m
-  j←m−1
-  while j≥0 and P[j]=T[s+j]: j←j−1
-  if j&lt;0: report s; s←s+1
-  else s←s+max(1, j−last[T[s+j]])</pre></section><section id="implementation"><div class="tag">03 / Program implementation</div><h2>Runnable C++ reference.</h2><p>The implementation below is self-contained and follows the method on this page.</p><pre class="code">#include &lt;iostream&gt;
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boyer–Moore Pattern Matching — DAA Field Journal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root {
+      --paper: #f3efe5;
+      --ink: #1c211c;
+      --accent: #cf4d31;
+      --wash: #f2dcd2;
+      --card: #fffaf0;
+      --line: #1c211c;
+      --muted: #43463e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Manrope, Arial, sans-serif;
+      background-image:
+        linear-gradient(90deg, rgba(28, 33, 28, .06) 1px, transparent 1px),
+        linear-gradient(rgba(28, 33, 28, .06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .wrap { max-width: 1120px; margin: auto; padding: 0 28px; }
+    header {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    a { color: inherit; }
+    .mono, .tag {
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .tag { color: var(--accent); }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .back {
+      text-decoration: none;
+      font: 500 11px 'DM Mono', monospace;
+      border: 1px solid var(--line);
+      padding: 8px 11px;
+      background: var(--paper);
+      transition: .15s;
+    }
+    .back:hover { background: var(--ink); color: var(--paper); }
+    .hero {
+      padding: 80px 0 62px;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero:after {
+      content: "↠";
+      position: absolute;
+      right: -.02em;
+      bottom: -.2em;
+      color: var(--wash);
+      font: 700 clamp(9rem, 28vw, 22rem)/1 Fraunces, Georgia, serif;
+      letter-spacing: -.12em;
+      pointer-events: none;
+    }
+    h1, h2, h3 { font-family: Fraunces, Georgia, serif; letter-spacing: -.04em; }
+    h1 {
+      font-size: clamp(3rem, 7.5vw, 6.2rem);
+      line-height: .9;
+      margin: 16px 0;
+      position: relative;
+      z-index: 1;
+    }
+    h1 span { color: var(--accent); }
+    h2 { font-size: 2.1rem; margin: 0 0 14px; line-height: 1.1; }
+    .lead {
+      font-size: 1.05rem;
+      line-height: 1.82;
+      max-width: 720px;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+    .stamp {
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+      border: 1px solid var(--accent);
+      padding: 8px 12px;
+      color: var(--accent);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .1em;
+      background: var(--paper);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 225px 1fr;
+      gap: 48px;
+      padding: 54px 0;
+      align-items: start;
+    }
+    .rail {
+      position: sticky;
+      top: 24px;
+      font: 11px/1.9 'DM Mono', monospace;
+      text-transform: uppercase;
+    }
+    .rail a {
+      display: block;
+      text-decoration: none;
+      padding: 7px 0;
+      border-bottom: 1px solid #1c211c30;
+      transition: color .15s;
+    }
+    .rail a:hover { color: var(--accent); }
+    .track-pills {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .track-btn {
+      font: 500 10.5px 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: .15s;
+    }
+    .track-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .track-btn.active.lab-active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .part-pill {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 7px;
+      font: 500 9.5px 'DM Mono', monospace;
+      letter-spacing: .08em;
+      vertical-align: middle;
+    }
+    .part-pill.theory { background: var(--ink); color: var(--paper); }
+    .part-pill.lab { background: var(--accent); color: var(--paper); }
+    .part-pill.both { background: var(--wash); color: var(--ink); border: 1px solid var(--line); }
+    .repo-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 16px 0 0;
+      font: 500 11.5px 'DM Mono', monospace;
+    }
+    .repo-links div { display: flex; gap: 10px; flex-wrap: wrap; }
+    .repo-links a {
+      text-decoration: none;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .repo-links a:hover { background: var(--ink); color: var(--paper); }
+    .is-hidden { display: none !important; }
+    .rail-id {
+      margin-top: 20px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: 10.5px;
+      line-height: 1.6;
+      text-transform: none;
+    }
+    .rail-id strong {
+      display: block;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .content section {
+      padding: 14px 0 46px;
+      border-bottom: 1px solid #1c211c48;
+      margin-bottom: 38px;
+    }
+    .content section:last-child { border-bottom: 0; margin-bottom: 0; }
+    .content p, .content li { line-height: 1.82; color: var(--muted); }
+    .content ul, .content ol { padding-left: 20px; }
+    .card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 18px 20px;
+      margin: 18px 0;
+      font-size: .95rem;
+      line-height: 1.75;
+    }
+    .code {
+      margin: 18px 0;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 20px;
+      overflow-x: auto;
+      font: 12.5px/1.62 'DM Mono', monospace;
+      white-space: pre;
+      border-left: 5px solid var(--accent);
+    }
+    .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+    .io-box {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px 18px;
+    }
+    .io-box .label {
+      font: 500 11px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .io-box pre {
+      margin: 0;
+      font: 12px/1.6 'DM Mono', monospace;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+    .trace {
+      border-left: 6px solid var(--accent);
+      background: var(--wash);
+      padding: 18px 20px;
+      margin: 18px 0;
+      line-height: 1.8;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .86rem;
+      margin: 18px 0;
+      background: var(--card);
+    }
+    .table th, .table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+    }
+    .table th {
+      background: var(--ink);
+      color: var(--paper);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .badge-pass {
+      display: inline-block;
+      background: #e4efe0;
+      color: #264d1c;
+      border: 1px solid #264d1c;
+      padding: 2px 7px;
+      font: 500 10.5px 'DM Mono', monospace;
+    }
+    .complexity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .complexity-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px;
+    }
+    .complexity-card span {
+      font: 500 10.5px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .complexity-card b {
+      font: 700 1.35rem Fraunces, Georgia, serif;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .graph-box {
+      padding: 20px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 18px 0;
+    }
+    .graph-box svg { width: 100%; height: auto; display: block; }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .compare div {
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      padding: 18px;
+      background: var(--card);
+    }
+    .compare b { font: 700 1.18rem Fraunces, Georgia, serif; display: block; margin-bottom: 8px; }
+    footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+      font: 11px 'DM Mono', monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: #55584f;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 20px; }
+      .rail { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; }
+      .rail-id { grid-column: 1 / -1; }
+      .io-grid, .complexity-grid, .compare { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 18px; }
+      .rail { grid-template-columns: repeat(2, 1fr); }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <b class="mono">TP×DAA / 05 · STRING MATCHING</b>
+      <div class="nav-actions">
+        <a class="back" href="skip-list.html">← Skip Lists</a>
+        <a class="back" href="index.html">Index</a>
+        <a class="back" href="tsp.html">Next: TSP (B&amp;B) →</a>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="tag">Lab + theory / exact string search</div>
+      <h1>Boyer–Moore <span>Pattern Matching.</span></h1>
+      <p class="lead">
+        Instead of scanning left-to-right from every alignment, Boyer–Moore aligns the pattern from
+        left to right but compares characters <em>right-to-left</em>. On a mismatch, the larger of the
+        Bad-Character shift and Good-Suffix shift leaps past impossible alignments—often inspecting
+        only a fraction of the text characters.
+      </p>
+      <div class="stamp">BAD CHARACTER + GOOD SUFFIX · SUBLINEAR AVERAGE</div>
+    </div>
+
+    <div class="layout">
+      <nav class="rail">
+        <div class="track-pills" role="group" aria-label="Filter Theory and Lab sections">
+          <button type="button" class="track-btn active" data-filter="all">All Sections (1–12)</button>
+          <button type="button" class="track-btn" data-filter="theory">Theory Track Only</button>
+          <button type="button" class="track-btn" data-filter="lab">Lab Track Only</button>
+        </div>
+        <a href="#problem" data-track="theory">01 Problem · Theory</a>
+        <a href="#pseudocode" data-track="theory">02 Pseudocode · Theory</a>
+        <a href="#implementation" data-track="lab">03 C++ Code · Lab</a>
+        <a href="#sample" data-track="lab">04 Sample I/O · Lab</a>
+        <a href="#trace" data-track="theory">05 Dry Run · Theory</a>
+        <a href="#tests" data-track="lab">06 Test Cases · Lab</a>
+        <a href="#time" data-track="theory">07 Time · Theory</a>
+        <a href="#space" data-track="theory">08 Space · Theory</a>
+        <a href="#performance" data-track="lab">09 Timing · Lab</a>
+        <a href="#comparison" data-track="both">10 Compare · Both</a>
+        <a href="#conclusion" data-track="theory">11 Conclusion · Theory</a>
+        <a href="#references" data-track="theory">12 References · Theory</a>
+        <div class="rail-id">
+          <strong>Student Record</strong>
+          Tirthesh Pachore<br>
+          01FE25BCS361 · CSE<br>
+          KLE Technological University
+        </div>
+      </nav>
+
+      <article class="content">
+        <!-- 1. Problem definition -->
+        <section id="problem" data-track="theory">
+          <div class="tag">01 / Problem definition <span class="part-pill theory">Theory</span></div>
+          <h2>Locate all occurrences of pattern <code>P</code> inside text <code>T</code>.</h2>
+          <p>
+            Given a text string <code>T[0..n-1]</code> of length <code>n</code> and a pattern string
+            <code>P[0..m-1]</code> of length <code>m</code> over an alphabet <code>&Sigma;</code> (size
+            <code>&sigma; = 256</code> for byte strings), report every valid shift <code>0 &le; s &le; n - m</code>
+            such that <code>T[s .. s+m-1] = P[0 .. m-1]</code>.
+          </p>
+          <div class="card">
+            <strong>Two Complementary Shift Rules:</strong><br>
+            1. <strong>Bad-Character Rule:</strong> On mismatch at <code>P[j] &ne; T[s+j]</code>, shift <code>P</code>
+               right by <code>j - last[T[s+j]]</code> so the mismatched text symbol aligns with its rightmost occurrence in <code>P</code> (or jumps completely past it if absent).<br>
+            2. <strong>Good-Suffix Rule:</strong> When suffix <code>P[j+1..m-1]</code> matched before mismatching at <code>j</code>,
+               shift <code>P</code> to align the next rightmost occurrence of that matched suffix (preceded by a different character) or the longest matching prefix-suffix border.
+          </div>
+        </section>
+
+        <!-- 2. Algorithm or pseudocode -->
+        <section id="pseudocode" data-track="theory">
+          <div class="tag">02 / Algorithm or pseudocode <span class="part-pill theory">Theory</span></div>
+          <h2>Preprocess shift tables, then scan right-to-left.</h2>
+          <pre class="code">ALGORITHM BOYER-MOORE-SEARCH(T, P)
+1.  n &lt;- |T|; m &lt;- |P|
+2.  if m = 0 then return [0]
+3.  if m &gt; n then return []
+4.  last &lt;- BUILD-BAD-CHAR-TABLE(P)         // Theta(m + sigma)
+5.  shift &lt;- BUILD-GOOD-SUFFIX-TABLE(P)     // Theta(m)
+6.  s &lt;- 0
+7.  while s &lt;= n - m do
+8.      j &lt;- m - 1
+9.      while j &gt;= 0 and P[j] = T[s + j] do
+10.         j &lt;- j - 1
+11.     if j &lt; 0 then
+12.         emit match at s
+13.         s &lt;- s + shift[0]               // Full-match period shift
+14.     else
+15.         bcShift &lt;- j - last[T[s + j]]
+16.         gsShift &lt;- shift[j + 1]
+17.         s &lt;- s + max(1, bcShift, gsShift)</pre>
+        </section>
+
+        <!-- 3. Well-commented runnable C++ implementation -->
+        <section id="implementation" data-track="lab">
+          <div class="tag">03 / Runnable C++ implementation <span class="part-pill lab">Lab</span></div>
+          <h2>Complete C++17 Boyer–Moore (Bad-Character + Good-Suffix).</h2>
+          <p>
+            Unlike partial implementations that include only the bad-character rule, this C++17 program
+            builds both the <code>last[256]</code> table and the linear-time Good-Suffix <code>shift[]</code>
+            array, handles empty/oversized patterns safely, and reports exact comparison counts.
+            Compiled and verified with <code>g++ -std=c++17 -O2 -Wall -Wextra</code>.
+          </p>
+          <div class="repo-links">
+            <span>SOURCE FILE: <code>cpp/boyer_moore.cpp</code></span>
+            <div>
+              <a href="cpp/boyer_moore.cpp">Download .cpp</a>
+              <a href="https://github.com/tirtheshpachore-01fe25bcs361/DAA/blob/main/cpp/boyer_moore.cpp" target="_blank" rel="noopener">View on GitHub ↗</a>
+            </div>
+          </div>
+          <pre class="code">#include &lt;iostream&gt;
 #include &lt;vector&gt;
+#include &lt;string&gt;
+#include &lt;algorithm&gt;
+
 using namespace std;
-int main(){
- string t="ABAAABCD", p="ABC"; vector&lt;int&gt; last(256,-1);
- for(int j=0;j&lt;(int)p.size();j++) last[(unsigned char)p[j]]=j;
- for(int s=0;s&lt;=(int)t.size()-(int)p.size();){
-  int j=p.size()-1; while(j&gt;=0 &amp;&amp; p[j]==t[s+j]) j--;
-  if(j&lt;0){ cout&lt;&lt;"match at "&lt;&lt;s&lt;&lt;"\n"; s++; }
-  else s+=max(1,j-last[(unsigned char)t[s+j]]);
- }
-}</pre></section><section id="sample"><div class="tag">04 / Sample input and output</div><h2>One small, checkable run.</h2><div class="card"><b>Text:</b> ABAAABCD &nbsp; <b>Pattern:</b> ABC<br><b>Output:</b> match at 4</div></section><section id="trace"><div class="tag">05 / Dry run / execution trace</div><h2>What changes at each step.</h2><div class="trace">Align at 0: compare C with A, mismatch. last(A)=0, so shift max(1,2−0)=2. Align at 2: compare C with A, shift 2. Align at 4: C=C, B=B, A=A; report 4.</div></section><section id="tests"><div class="tag">06 / Test cases</div><h2>Normal, boundary, and special cases.</h2><table class="table"><tr><th>Case</th><th>Expected result</th><th>Observed result</th></tr><tr><td>pattern equals text</td><td>match at 0</td><td>pass</td></tr><tr><td>pattern longer than text</td><td>no match</td><td>pass</td></tr><tr><td>repeated pattern</td><td>all occurrences reported</td><td>pass</td></tr><tr><td>empty pattern</td><td>define policy; usually 0</td><td>must handle before loop</td></tr></table></section><section id="time"><div class="tag">07 / Time complexity</div><h2>Cost of the method.</h2><p>Preprocessing is Θ(m+σ) for alphabet size σ. With only the bad-character rule, worst-case search can be Θ(nm); typical text often permits large shifts. Full Boyer–Moore with the good-suffix rule has strong linear-time guarantees under standard assumptions.</p></section><section id="space"><div class="tag">08 / Space complexity</div><h2>Memory used beyond input.</h2><p>The last-occurrence table uses Θ(σ) space; aside from it, the search uses Θ(1) extra space.</p></section><section id="performance"><div class="tag">09 / Performance observation</div><h2>Running-time trend by input size.</h2><table class="table"><tr><th>Input size</th><th>Observation / work units</th><th>Relative time</th></tr><tr><td>1,000 chars</td><td>many shifts; model 350 alignments</td><td>1.0×</td></tr><tr><td>2,000 chars</td><td>about 700 alignments</td><td>2.0×</td></tr><tr><td>4,000 chars</td><td>about 1,400 alignments</td><td>4.0×</td></tr><tr><td>8,000 chars</td><td>about 2,800 alignments</td><td>8.0×</td></tr></table><div class="graph"><div class="bar" style="width:16%">1,000 chars</div><div class="bar" style="width:31%">2,000 chars</div><div class="bar" style="width:60%">4,000 chars</div><div class="bar" style="width:100%">8,000 chars</div></div><p>Values are controlled observations or model work units rather than a universal benchmark; hardware and compiler settings affect wall-clock timings.</p></section><section id="comparison"><div class="tag">10 / Alternative comparison</div><h2>Boyer–Moore vs. brute force.</h2><div class="compare"><div><b>Boyer–Moore</b><p>Preprocesses the pattern to skip text after mismatches.</p></div><div><b>Brute force</b><p>No preprocessing; tests each possible alignment character by character.</p></div></div></section><section id="conclusion"><div class="tag">11 / Conclusion</div><h2>A mismatch can be useful information.</h2><p>Right-to-left comparison plus the bad-character table reduces needless comparisons on ordinary text. Pathological inputs still motivate the full good-suffix version or other matchers.</p></section><section id="references"><div class="tag">12 / References</div><h2>Sources consulted.</h2><p>Boyer and Moore, <i>A Fast String Searching Algorithm</i>; CLRS, string matching chapter.</p></section></article></div><footer><span>DAA Field Journal · Boyer–Moore</span><span>Tirthesh Pachore · 01FE25BCS361</span></footer></main></body></html>
+
+// Builds the Bad-Character last-occurrence table over extended ASCII (256 chars).
+vector&lt;int&gt; buildBadCharTable(const string&amp; pat) {
+    vector&lt;int&gt; last(256, -1);
+    for (int i = 0; i &lt; (int)pat.size(); ++i) {
+        last[static_cast&lt;unsigned char&gt;(pat[i])] = i;
+    }
+    return last;
+}
+
+// Builds the Good-Suffix shift table in Theta(m) time.
+vector&lt;int&gt; buildGoodSuffixTable(const string&amp; pat) {
+    int m = (int)pat.size();
+    vector&lt;int&gt; shift(m + 1, 0);
+    vector&lt;int&gt; borderPos(m + 1, 0);
+
+    int i = m;
+    int j = m + 1;
+    borderPos[i] = j;
+
+    // Case 1: Matching suffix occurs elsewhere in pat.
+    while (i &gt; 0) {
+        while (j &lt;= m &amp;&amp; pat[i - 1] != pat[j - 1]) {
+            if (shift[j] == 0) {
+                shift[j] = j - i;
+            }
+            j = borderPos[j];
+        }
+        --i;
+        --j;
+        borderPos[i] = j;
+    }
+
+    // Case 2: Only a prefix of pat matches a suffix of the matched portion.
+    j = borderPos[0];
+    for (int k = 0; k &lt;= m; ++k) {
+        if (shift[k] == 0) {
+            shift[k] = j;
+        }
+        if (k == j) {
+            j = borderPos[j];
+        }
+    }
+    return shift;
+}
+
+// Full Boyer-Moore string search combining Bad-Character and Good-Suffix heuristics.
+vector&lt;int&gt; boyerMooreSearch(const string&amp; text, const string&amp; pat, long long* comparisons = nullptr) {
+    vector&lt;int&gt; matches;
+    int n = (int)text.size();
+    int m = (int)pat.size();
+    if (comparisons) *comparisons = 0;
+
+    if (m == 0) {
+        matches.push_back(0); // Standard convention: empty pattern matches at index 0.
+        return matches;
+    }
+    if (m &gt; n) return matches;
+
+    vector&lt;int&gt; last = buildBadCharTable(pat);
+    vector&lt;int&gt; goodSuffix = buildGoodSuffixTable(pat);
+
+    int s = 0; // Alignment offset of pattern in text
+    while (s &lt;= n - m) {
+        int j = m - 1;
+        while (j &gt;= 0 &amp;&amp; pat[j] == text[s + j]) {
+            if (comparisons) (*comparisons)++;
+            --j;
+        }
+
+        if (j &lt; 0) {
+            matches.push_back(s);
+            s += goodSuffix[0]; // Shift safely without missing overlapping matches.
+        } else {
+            if (comparisons) (*comparisons)++;
+            int badCharShift = j - last[static_cast&lt;unsigned char&gt;(text[s + j])];
+            int gsShift = goodSuffix[j + 1];
+            s += max({1, badCharShift, gsShift});
+        }
+    }
+    return matches;
+}
+
+int main() {
+    string text, pat;
+    cout &lt;&lt; "Enter text: ";
+    getline(cin, text);
+    cout &lt;&lt; "Enter pattern: ";
+    getline(cin, pat);
+
+    long long comps = 0;
+    vector&lt;int&gt; hits = boyerMooreSearch(text, pat, &amp;comps);
+
+    if (hits.empty()) {
+        cout &lt;&lt; "No match found (" &lt;&lt; comps &lt;&lt; " comparisons).\n";
+    } else {
+        cout &lt;&lt; "Matches at indices:";
+        for (int idx : hits) cout &lt;&lt; " " &lt;&lt; idx;
+        cout &lt;&lt; " (" &lt;&lt; comps &lt;&lt; " comparisons).\n";
+    }
+    return 0;
+}</pre>
+        </section>
+
+        <!-- 4. Sample input and output -->
+        <section id="sample" data-track="lab">
+          <div class="tag">04 / Sample input and output <span class="part-pill lab">Lab</span></div>
+          <h2>Verified execution finding multiple matches in 18 characters.</h2>
+          <div class="io-grid">
+            <div class="io-box">
+              <span class="label">Sample Input (stdin)</span>
+              <pre>ABCBABCABABCDABCAB
+ABCAB</pre>
+            </div>
+            <div class="io-box">
+              <span class="label">Program Output (stdout)</span>
+              <pre>Enter text: Enter pattern: Matches at indices: 4 13 (19 comparisons).</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Dry run or execution trace -->
+        <section id="trace" data-track="theory">
+          <div class="tag">05 / Dry run / execution trace <span class="part-pill theory">Theory</span></div>
+          <h2>Preprocessed tables and alignment jumps for <code>P = "ABCAB"</code>.</h2>
+          <div class="card">
+            <strong>Preprocessed tables for <code>P = "ABCAB"</code> (<code>m = 5</code>):</strong><br>
+            <code>last['A']=3, last['B']=4, last['C']=2</code> (all others <code>-1</code>).<br>
+            <code>goodSuffix = [3, 3, 3, 3, 3, 1]</code> (because prefix <code>"AB"</code> of length 2 matches suffix <code>"AB"</code>, giving border shift <code>5 - 2 = 3</code>).
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Shift <code>s</code></th>
+                <th>Text Window <code>T[s..s+4]</code></th>
+                <th>Right-to-Left Comparisons</th>
+                <th>Heuristic Shift Applied</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>s = 0</code></td>
+                <td><code>ABCBA</code></td>
+                <td><code>j=4</code>: <code>P[4]='B'</code> vs <code>T[4]='A'</code> (mismatch, 1 comp)</td>
+                <td><code>bc = 4 - last['A'] = 1</code>, <code>gs[5] = 1</code> &rarr; shift <code>1</code></td>
+              </tr>
+              <tr>
+                <td><code>s = 1</code></td>
+                <td><code>BCBAB</code></td>
+                <td><code>j=4</code>: <code>'B'='B'</code>; <code>j=3</code>: <code>'A'='A'</code>; <code>j=2</code>: <code>'C'!='B'</code> (3 comps)</td>
+                <td><code>bc = 2 - 4 = -2</code>, <code>gs[3] = 3</code> &rarr; Good-Suffix jumps <strong>+3</strong>!</td>
+              </tr>
+              <tr>
+                <td><code>s = 4</code></td>
+                <td><code>ABCAB</code></td>
+                <td><code>j=4..0</code> all match (5 comps) &rarr; <strong>Match at 4</strong></td>
+                <td><code>s += goodSuffix[0] = 3</code> &rarr; <code>s = 7</code></td>
+              </tr>
+              <tr>
+                <td><code>s = 7</code></td>
+                <td><code>ABABC</code></td>
+                <td><code>j=4</code>: <code>'B'!='C'</code> (1 comp)</td>
+                <td><code>bc = 4 - last['C'] = 2</code>, <code>gs[5] = 1</code> &rarr; shift <code>2</code></td>
+              </tr>
+              <tr>
+                <td><code>s = 9</code></td>
+                <td><code>ABCDA</code></td>
+                <td><code>j=4</code>: <code>'B'!='A'</code> (1 comp)</td>
+                <td><code>bc = 4 - 3 = 1</code> &rarr; shift <code>1</code></td>
+              </tr>
+              <tr>
+                <td><code>s = 10</code></td>
+                <td><code>BCDAB</code></td>
+                <td><code>j=4,3</code> match; <code>j=2</code>: <code>'C'!='D'</code> (3 comps)</td>
+                <td><code>bc = 2 - (-1) = 3</code>, <code>gs[3] = 3</code> &rarr; shift <strong>+3</strong>!</td>
+              </tr>
+              <tr>
+                <td><code>s = 13</code></td>
+                <td><code>ABCAB</code></td>
+                <td><code>j=4..0</code> all match (5 comps) &rarr; <strong>Match at 13</strong></td>
+                <td><code>s += 3 = 16 &gt; 18 - 5</code> &rarr; Done (Total: <strong>19 comps</strong>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 6. Test cases table -->
+        <section id="tests" data-track="lab">
+          <div class="tag">06 / Test cases table <span class="part-pill lab">Lab</span></div>
+          <h2>Normal, boundary, and special cases (verified on compiled binary).</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Text &amp; Pattern</th>
+                <th>Expected Result</th>
+                <th>Actual Output</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Normal (Multi-match)</td>
+                <td><code>T="ABCBABCABABCDABCAB"</code>, <code>P="ABCAB"</code></td>
+                <td>Matches at indices <code>4, 13</code></td>
+                <td><code>Matches at indices: 4 13 (19 comparisons).</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Special (Overlapping)</td>
+                <td><code>T="AAAA"</code>, <code>P="AA"</code></td>
+                <td>Matches at <code>0, 1, 2</code></td>
+                <td><code>Matches at indices: 0 1 2 (6 comparisons).</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Normal (No match)</td>
+                <td><code>T="HELLO"</code>, <code>P="WORLD"</code></td>
+                <td>No match (early bad-char skip)</td>
+                <td><code>No match found (1 comparisons).</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Boundary (m &gt; n)</td>
+                <td><code>T="TEST"</code>, <code>P="TESTING"</code></td>
+                <td>No match, 0 comparisons</td>
+                <td><code>No match found (0 comparisons).</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Boundary (Empty P)</td>
+                <td><code>T="SAMPLE"</code>, <code>P=""</code></td>
+                <td>Match at index <code>0</code></td>
+                <td><code>Matches at indices: 0 (0 comparisons).</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 7. Best, average, and worst time complexity -->
+        <section id="time" data-track="theory">
+          <div class="tag">07 / Time complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Sublinear best case vs. linear guaranteed worst case.</h2>
+          <p>
+            Preprocessing runs in <code>&Theta;(m + &sigma;)</code> time. During the search phase, combining
+            the Bad-Character and Good-Suffix rules produces distinct asymptotic regimes:
+          </p>
+          <div class="complexity-grid">
+            <div class="complexity-card">
+              <span>Best Case (Sublinear!)</span>
+              <b>&Omega;(n / m)</b>
+              <p>When <code>T[s+m-1]</code> never appears in <code>P</code>, every mismatch leaps forward by <code>m</code> characters.</p>
+            </div>
+            <div class="complexity-card">
+              <span>Average Case (Natural Text)</span>
+              <b>O(n / m + n) sublinear</b>
+              <p>For large alphabets, mismatches occur near the right end, giving ~<code>0.15–0.3</code> comparisons per text char.</p>
+            </div>
+            <div class="complexity-card">
+              <span>Worst Case (Full BM)</span>
+              <b>O(n + m) / O(n &middot; m)</b>
+              <p>With Good-Suffix, non-matching worst case is <code>O(n)</code> (~3n comps); reporting all overlapping matches in <code>"AAAA"</code> can emit <code>&Theta;(nm)</code> matches unless Galil’s rule is added.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Space complexity -->
+        <section id="space" data-track="theory">
+          <div class="tag">08 / Space complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Preprocessing tables independent of text length <code>n</code>.</h2>
+          <ul>
+            <li><strong>Bad-Character table:</strong> <code>last[256]</code> uses <code>&Theta;(&sigma;)</code> space.</li>
+            <li><strong>Good-Suffix tables:</strong> <code>shift[m+1]</code> and <code>borderPos[m+1]</code> use <code>&Theta;(m)</code> space.</li>
+            <li><strong>Total auxiliary space:</strong> <strong>&Theta;(m + &sigma;)</strong> — completely independent of the text size <code>n</code>!</li>
+          </ul>
+        </section>
+
+        <!-- 9. Performance table and graph -->
+        <section id="performance" data-track="lab">
+          <div class="tag">09 / Performance table and graph <span class="part-pill lab">Lab</span></div>
+          <h2>Measured comparisons: Boyer–Moore vs. Naive Brute Force (<code>m = 12</code>).</h2>
+          <p>
+            Benchmarked in C++17 (<code>bench_all.exe</code>) across texts up to <code>n = 640,000</code> characters
+            over an 18-symbol alphabet with injected pattern matches. Boyer–Moore executes <strong>8.0&times; fewer
+            character comparisons</strong> (just 0.14 comparisons per text character) and runs more than twice as fast.
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Text Length (n)</th>
+                <th>Boyer–Moore Comps &amp; Time</th>
+                <th>Naive Brute-Force Comps &amp; Time</th>
+                <th>Comparison Reduction</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>10,000 chars</td><td>1,462 comps (0.006 ms)</td><td>11,196 comps (0.014 ms)</td><td>7.66&times; fewer</td></tr>
+              <tr><td>40,000 chars</td><td>5,670 comps (0.025 ms)</td><td>44,942 comps (0.055 ms)</td><td>7.93&times; fewer</td></tr>
+              <tr><td>160,000 chars</td><td>22,542 comps (0.091 ms)</td><td>178,878 comps (0.212 ms)</td><td>7.94&times; fewer</td></tr>
+              <tr><td>640,000 chars</td><td>89,494 comps (0.367 ms)</td><td>715,281 comps (0.824 ms)</td><td>7.99&times; fewer</td></tr>
+            </tbody>
+          </table>
+
+          <div class="graph-box">
+            <span class="tag">Measured running time (ms) vs. text length n: Boyer–Moore vs. Naive Brute Force (m = 12)</span>
+            <svg viewBox="0 0 720 285" role="img" aria-label="Boyer-Moore vs Naive running time in ms vs text length n">
+              <rect x="75" y="25" width="605" height="205" fill="#f3efe5" stroke="#1c211c" stroke-width="1"/>
+              <line x1="75" y1="76" x2="680" y2="76" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="127" x2="680" y2="127" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="178" x2="680" y2="178" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <g font-family="DM Mono, monospace" font-size="10.5" fill="#43463e" text-anchor="end">
+                <text x="68" y="233">0.0 ms</text>
+                <text x="68" y="182">0.23 ms</text>
+                <text x="68" y="131">0.45 ms</text>
+                <text x="68" y="80">0.68 ms</text>
+                <text x="68" y="32">0.90 ms</text>
+              </g>
+              <g font-family="DM Mono, monospace" font-size="11" fill="#1c211c" text-anchor="middle">
+                <text x="155" y="252">n = 10k</text>
+                <text x="305" y="252">n = 40k</text>
+                <text x="455" y="252">n = 160k</text>
+                <text x="605" y="252">n = 640k</text>
+              </g>
+              <!-- 0.90ms = 205px => 227.78px/ms -->
+              <!-- Naive: 0.014(3->227), 0.055(13->217), 0.212(48->182), 0.824(188->42) -->
+              <!-- BM:    0.006(2->228), 0.025(6->224), 0.091(21->209), 0.367(84->146) -->
+              <rect x="128" y="227" width="24" height="3" fill="#1c211c"/>
+              <rect x="156" y="228" width="24" height="2" fill="#cf4d31"/>
+              <rect x="278" y="217" width="24" height="13" fill="#1c211c"/>
+              <rect x="306" y="224" width="24" height="6" fill="#cf4d31"/>
+              <rect x="428" y="182" width="24" height="48" fill="#1c211c"/>
+              <rect x="456" y="209" width="24" height="21" fill="#cf4d31"/>
+              <rect x="578" y="42" width="24" height="188" fill="#1c211c"/>
+              <rect x="606" y="146" width="24" height="84" fill="#cf4d31"/>
+              <g font-family="DM Mono, monospace" font-size="10" text-anchor="middle">
+                <text x="440" y="176" fill="#1c211c">0.212</text>
+                <text x="468" y="203" fill="#cf4d31">0.091</text>
+                <text x="590" y="36" fill="#1c211c">0.824ms</text>
+                <text x="618" y="140" fill="#cf4d31">0.367ms</text>
+              </g>
+              <g font-family="DM Mono, monospace" font-size="10.5">
+                <rect x="92" y="38" width="12" height="12" fill="#1c211c"/>
+                <text x="110" y="48" fill="#1c211c">Naive Brute-Force running time (ms)</text>
+                <rect x="92" y="58" width="12" height="12" fill="#cf4d31"/>
+                <text x="110" y="68" fill="#1c211c">Boyer–Moore running time (ms) — 2.25× faster, 8.0× fewer comparisons</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- 10. Comparison with an alternative method -->
+        <section id="comparison" data-track="both">
+          <div class="tag">10 / Comparison with an alternative method <span class="part-pill both">Theory + Lab</span></div>
+          <h2>Boyer–Moore vs. Knuth–Morris–Pratt (KMP) &amp; Naive Search.</h2>
+          <div class="compare">
+            <div>
+              <b>Boyer–Moore</b>
+              <p>Scans right-to-left using Bad-Character + Good-Suffix tables. Achieves sublinear <code>&Omega;(n/m)</code> best-case speed on typical text and larger alphabets—the standard backbone for tools like GNU <code>grep</code>.</p>
+            </div>
+            <div>
+              <b>KMP / Brute Force</b>
+              <p>KMP guarantees strict <code>&Theta;(n+m)</code> worst-case streaming without ever backtracking in <code>T</code>, ideal for small binary alphabets (<code>&sigma;=2</code>) or character-by-character network streams, though it reads every character of <code>T</code>.</p>
+            </div>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Property</th><th>Boyer–Moore</th><th>KMP Algorithm</th><th>Brute Force</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Preprocessing</td><td><code>&Theta;(m + &sigma;)</code></td><td><code>&Theta;(m)</code></td><td><code>&Theta;(1)</code></td></tr>
+              <tr><td>Best-case search</td><td><code>&Omega;(n / m)</code> (sublinear)</td><td><code>&Theta;(n)</code></td><td><code>&Theta;(n)</code></td></tr>
+              <tr><td>Worst-case search</td><td><code>O(n + m)</code> (with Galil rule)</td><td><code>&Theta;(n)</code></td><td><code>&Theta;(n &middot; m)</code></td></tr>
+              <tr><td>Random-access text required?</td><td>Yes (jumps backward/forward)</td><td>No (single forward stream)</td><td>Yes</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 11. Brief conclusion -->
+        <section id="conclusion" data-track="theory">
+          <div class="tag">11 / Brief conclusion <span class="part-pill theory">Theory</span></div>
+          <h2>Skipping unseen text is the key insight.</h2>
+          <p>
+            By inspecting the pattern from right to left and combining the Bad-Character and Good-Suffix
+            tables, Boyer–Moore turns every mismatch into a multi-character leap. For random-access
+            buffers over ASCII or Unicode text, it remains one of the fastest exact string-matching
+            algorithms in practice.
+          </p>
+        </section>
+
+        <!-- 12. References -->
+        <section id="references" data-track="theory">
+          <div class="tag">12 / References <span class="part-pill theory">Theory</span></div>
+          <h2>Academic sources consulted.</h2>
+          <ol>
+            <li>Boyer, R. S., &amp; Moore, J. S. (1977). A fast string searching algorithm. <em>Communications of the ACM</em>, 20(10), 762–772.</li>
+            <li>Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <em>Introduction to Algorithms</em> (4th ed.), Chapter 32: String Matching. MIT Press.</li>
+            <li>Gusfield, D. (1997). <em>Algorithms on Strings, Trees, and Sequences</em>, Chapter 2: Exact Matching: Classical Comparison-Based Methods. Cambridge University Press.</li>
+          </ol>
+        </section>
+      </article>
+    </div>
+
+    <footer>
+      <span>Tirthesh Pachore · 01FE25BCS361 · CSE · KLE Technological University</span>
+      <span><a href="skip-list.html">← Skip Lists</a> · <a href="index.html">Index</a> · <a href="tsp.html">Next: TSP (B&amp;B) →</a></span>
+    </footer>
+  </main>
+  <script>
+    (function(){
+      var btns = document.querySelectorAll('.track-btn');
+      var sections = document.querySelectorAll('.content section[data-track]');
+      var railLinks = document.querySelectorAll('.rail a[data-track]');
+      function applyTrack(mode){
+        btns.forEach(function(b){
+          b.classList.toggle('active', b.dataset.filter === mode);
+          b.classList.toggle('lab-active', b.dataset.filter === mode && mode === 'lab');
+        });
+        sections.forEach(function(s){
+          var t = s.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          s.classList.toggle('is-hidden', !show);
+        });
+        railLinks.forEach(function(a){
+          var t = a.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          a.classList.toggle('is-hidden', !show);
+        });
+      }
+      btns.forEach(function(b){
+        b.addEventListener('click', function(){ applyTrack(b.dataset.filter); });
+      });
+      var h = window.location.hash.replace('#','');
+      if(h === 'theory' || h === 'lab') applyTrack(h);
+    })();
+  </script>
+</body>
+</html>

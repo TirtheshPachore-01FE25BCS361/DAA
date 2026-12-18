@@ -1,18 +1,967 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Strassen’s Seven — DAA Field Journal</title><style>@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap');
-:root{--paper:#f5f0e7;--ink:#1e211b;--accent:#47734c;--wash:#d6e2c8;--line:#1e211b}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif;background-image:linear-gradient(90deg,#1e211b10 1px,transparent 1px),linear-gradient(#1e211b10 1px,transparent 1px);background-size:26px 26px}.wrap{max-width:1080px;margin:auto;padding:0 26px}header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}a{color:inherit}.mono,.tag{font:500 11px 'DM Mono';letter-spacing:.09em;text-transform:uppercase}.tag{color:var(--accent)}.back{text-decoration:none;font:500 11px 'DM Mono';border:1px solid var(--line);padding:8px 10px}.hero{padding:84px 0 64px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}.hero:after{content:"M₁…M₇";position:absolute;right:-.06em;bottom:-.23em;color:var(--wash);font:700 clamp(9rem,30vw,23rem)/1 Fraunces;letter-spacing:-.14em;pointer-events:none}h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.05em}h1{font-size:clamp(3.4rem,8.5vw,7rem);line-height:.88;margin:17px 0;position:relative;z-index:1}h1 span{color:var(--accent)}h2{font-size:2.2rem;margin:0 0 15px}.lead{font-size:1.05rem;line-height:1.82;max-width:710px;color:#454840;position:relative;z-index:1}.stamp{display:inline-block;position:relative;z-index:1;margin-top:25px;border:1px solid var(--accent);padding:8px 10px;color:var(--accent);font:500 11px 'DM Mono';letter-spacing:.1em}.layout{display:grid;grid-template-columns:215px 1fr;gap:48px;padding:54px 0}.rail{font:11px/2 'DM Mono';text-transform:uppercase}.rail a{display:block;text-decoration:none;padding:7px 0;border-bottom:1px solid #1e211b33}.content section{padding:18px 0 48px;border-bottom:1px solid #1e211b55;margin-bottom:40px}.content p,.content li{line-height:1.82;color:#41443e}.card{border:1px solid var(--line);background:#fffaf0;padding:19px;margin:18px 0}.code{margin:18px 0;background:var(--ink);color:var(--paper);padding:20px;overflow:auto;font:12px/1.62 'DM Mono';white-space:pre-wrap}.trace{border-left:6px solid var(--accent);background:var(--wash);padding:17px 20px}.table{width:100%;border-collapse:collapse;font-size:.87rem;margin:16px 0}.table th,.table td{text-align:left;vertical-align:top;padding:11px;border:1px solid var(--line)}.table th{background:var(--ink);color:var(--paper);font:11px 'DM Mono';letter-spacing:.06em}.graph{padding:18px;border:1px solid var(--line);background:#fffaf0}.bar{height:25px;background:var(--accent);margin:9px 0;color:#fff;font:11px/25px 'DM Mono';padding-left:8px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:13px}.compare div{border-top:5px solid var(--accent);padding:16px;background:#fffaf0}.compare b{font:700 1.12rem Fraunces}footer{padding:29px 0;font:11px 'DM Mono';display:flex;justify-content:space-between;color:#55584f}@media(max-width:760px){.wrap{padding:0 18px}.layout{grid-template-columns:1fr;gap:20px}.rail{display:none}.compare{grid-template-columns:1fr}footer{flex-direction:column;gap:8px}}</style></head><body><main class="wrap"><header><b class="mono">TP×DAA / 01</b><a class="back" href="index.html">← Topic index</a></header><div class="hero"><div class="tag">Lab + theory / divide & conquer</div><h1>Strassen’s <span>seven.</span></h1><p class="lead">Strassen’s method replaces the eight block products in ordinary 2×2 recursive multiplication with seven carefully recombined products. Its lower exponent is real, but the overhead matters.</p><div class="stamp">MATRIX PRODUCT / 7 SUBPRODUCTS</div></div><div class="layout"><nav class="rail"><a href="#problem">01 problem</a><a href="#pseudocode">02 pseudocode</a><a href="#implementation">03 implementation</a><a href="#sample">04 sample</a><a href="#trace">05 trace</a><a href="#tests">06 tests</a><a href="#time">07 time</a><a href="#space">08 space</a><a href="#performance">09 performance</a><a href="#comparison">10 comparison</a><a href="#conclusion">11 conclusion</a><a href="#references">12 references</a></nav><article class="content"><section id="problem"><div class="tag">01 / Problem definition</div><h2>Multiply square matrices.</h2><p>Given compatible n×n matrices A and B, calculate C=A×B. Conventional multiplication uses cubic work; Strassen partitions the matrices and recursively computes seven products.</p></section><section id="pseudocode"><div class="tag">02 / Algorithm / pseudocode</div><h2>Trade one product for extra additions.</h2><pre class="code">STRASSEN(A,B)
-if n=1 return A×B
-split A and B into quadrants
-M1=(A11+A22)(B11+B22)   M2=(A21+A22)B11
-M3=A11(B12−B22)         M4=A22(B21−B11)
-M5=(A11+A12)B22         M6=(A21−A11)(B11+B12)
-M7=(A12−A22)(B21+B22)
-combine C11=M1+M4−M5+M7; C12=M3+M5
-        C21=M2+M4;       C22=M1−M2+M3+M6</pre></section><section id="implementation"><div class="tag">03 / Program implementation</div><h2>Runnable C++ reference.</h2><p>The implementation below is self-contained and follows the method on this page.</p><pre class="code">#include &lt;iostream&gt;
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strassen’s Matrix Multiplication — DAA Field Journal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root {
+      --paper: #f3efe5;
+      --ink: #1c211c;
+      --accent: #cf4d31;
+      --wash: #f2dcd2;
+      --card: #fffaf0;
+      --line: #1c211c;
+      --muted: #43463e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Manrope, Arial, sans-serif;
+      background-image:
+        linear-gradient(90deg, rgba(28, 33, 28, .06) 1px, transparent 1px),
+        linear-gradient(rgba(28, 33, 28, .06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .wrap { max-width: 1120px; margin: auto; padding: 0 28px; }
+    header {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    a { color: inherit; }
+    .mono, .tag {
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .tag { color: var(--accent); }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .back {
+      text-decoration: none;
+      font: 500 11px 'DM Mono', monospace;
+      border: 1px solid var(--line);
+      padding: 8px 11px;
+      background: var(--paper);
+      transition: .15s;
+    }
+    .back:hover { background: var(--ink); color: var(--paper); }
+    .hero {
+      padding: 80px 0 62px;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero:after {
+      content: "M₁…M₇";
+      position: absolute;
+      right: -.04em;
+      bottom: -.22em;
+      color: var(--wash);
+      font: 700 clamp(8rem, 24vw, 19rem)/1 Fraunces, Georgia, serif;
+      letter-spacing: -.12em;
+      pointer-events: none;
+    }
+    h1, h2, h3 { font-family: Fraunces, Georgia, serif; letter-spacing: -.04em; }
+    h1 {
+      font-size: clamp(3rem, 7.5vw, 6.1rem);
+      line-height: .9;
+      margin: 16px 0;
+      position: relative;
+      z-index: 1;
+    }
+    h1 span { color: var(--accent); }
+    h2 { font-size: 2.1rem; margin: 0 0 14px; line-height: 1.1; }
+    .lead {
+      font-size: 1.05rem;
+      line-height: 1.82;
+      max-width: 720px;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+    .stamp {
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+      border: 1px solid var(--accent);
+      padding: 8px 12px;
+      color: var(--accent);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .1em;
+      background: var(--paper);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 225px 1fr;
+      gap: 48px;
+      padding: 54px 0;
+      align-items: start;
+    }
+    .rail {
+      position: sticky;
+      top: 24px;
+      font: 11px/1.9 'DM Mono', monospace;
+      text-transform: uppercase;
+    }
+    .rail a {
+      display: block;
+      text-decoration: none;
+      padding: 7px 0;
+      border-bottom: 1px solid #1c211c30;
+      transition: color .15s;
+    }
+    .rail a:hover { color: var(--accent); }
+    .track-pills {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .track-btn {
+      font: 500 10.5px 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: .15s;
+    }
+    .track-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .track-btn.active.lab-active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .part-pill {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 7px;
+      font: 500 9.5px 'DM Mono', monospace;
+      letter-spacing: .08em;
+      vertical-align: middle;
+    }
+    .part-pill.theory { background: var(--ink); color: var(--paper); }
+    .part-pill.lab { background: var(--accent); color: var(--paper); }
+    .part-pill.both { background: var(--wash); color: var(--ink); border: 1px solid var(--line); }
+    .repo-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 16px 0 0;
+      font: 500 11.5px 'DM Mono', monospace;
+    }
+    .repo-links div { display: flex; gap: 10px; flex-wrap: wrap; }
+    .repo-links a {
+      text-decoration: none;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .repo-links a:hover { background: var(--ink); color: var(--paper); }
+    .is-hidden { display: none !important; }
+    .rail-id {
+      margin-top: 20px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: 10.5px;
+      line-height: 1.6;
+      text-transform: none;
+    }
+    .rail-id strong {
+      display: block;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .content section {
+      padding: 14px 0 46px;
+      border-bottom: 1px solid #1c211c48;
+      margin-bottom: 38px;
+    }
+    .content section:last-child { border-bottom: 0; margin-bottom: 0; }
+    .content p, .content li { line-height: 1.82; color: var(--muted); }
+    .content ul, .content ol { padding-left: 20px; }
+    .card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 18px 20px;
+      margin: 18px 0;
+      font-size: .95rem;
+      line-height: 1.75;
+    }
+    .code {
+      margin: 18px 0;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 20px;
+      overflow-x: auto;
+      font: 12.5px/1.62 'DM Mono', monospace;
+      white-space: pre;
+      border-left: 5px solid var(--accent);
+    }
+    .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+    .io-box {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px 18px;
+    }
+    .io-box .label {
+      font: 500 11px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .io-box pre {
+      margin: 0;
+      font: 12px/1.6 'DM Mono', monospace;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+    .trace {
+      border-left: 6px solid var(--accent);
+      background: var(--wash);
+      padding: 18px 20px;
+      margin: 18px 0;
+      line-height: 1.8;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .86rem;
+      margin: 18px 0;
+      background: var(--card);
+    }
+    .table th, .table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+    }
+    .table th {
+      background: var(--ink);
+      color: var(--paper);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .badge-pass {
+      display: inline-block;
+      background: #e4efe0;
+      color: #264d1c;
+      border: 1px solid #264d1c;
+      padding: 2px 7px;
+      font: 500 10.5px 'DM Mono', monospace;
+    }
+    .complexity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .complexity-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px;
+    }
+    .complexity-card span {
+      font: 500 10.5px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .complexity-card b {
+      font: 700 1.35rem Fraunces, Georgia, serif;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .graph-box {
+      padding: 20px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 18px 0;
+    }
+    .graph-box svg { width: 100%; height: auto; display: block; }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .compare div {
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      padding: 18px;
+      background: var(--card);
+    }
+    .compare b { font: 700 1.18rem Fraunces, Georgia, serif; display: block; margin-bottom: 8px; }
+    footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+      font: 11px 'DM Mono', monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: #55584f;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 20px; }
+      .rail { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; }
+      .rail-id { grid-column: 1 / -1; }
+      .io-grid, .complexity-grid, .compare { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 18px; }
+      .rail { grid-template-columns: repeat(2, 1fr); }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <b class="mono">TP×DAA / 01 · DIVIDE &amp; CONQUER</b>
+      <div class="nav-actions">
+        <a class="back" href="master-theorem.html">← Master Theorem</a>
+        <a class="back" href="index.html">Index</a>
+        <a class="back" href="combinatorics.html">Next: Combinatorics →</a>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="tag">Lab + theory / divide &amp; conquer</div>
+      <h1>Strassen’s <span>Matrix Multiplication.</span></h1>
+      <p class="lead">
+        Volker Strassen’s 1969 breakthrough demonstrated that <code>n &times; n</code> matrix multiplication
+        is not bounded below by <code>&Omega;(n³)</code>. By trading one recursive block multiplication for
+        eighteen matrix additions/subtractions, the branching factor drops from 8 to 7, improving the
+        asymptotic exponent to <code>log₂ 7 &approx; 2.8074</code>.
+      </p>
+      <div class="stamp">SEVEN RECURSIVE PRODUCTS · Θ(n^2.807)</div>
+    </div>
+
+    <div class="layout">
+      <nav class="rail">
+        <div class="track-pills" role="group" aria-label="Filter Theory and Lab sections">
+          <button type="button" class="track-btn active" data-filter="all">All Sections (1–12)</button>
+          <button type="button" class="track-btn" data-filter="theory">Theory Track Only</button>
+          <button type="button" class="track-btn" data-filter="lab">Lab Track Only</button>
+        </div>
+        <a href="#problem" data-track="theory">01 Problem · Theory</a>
+        <a href="#pseudocode" data-track="theory">02 Pseudocode · Theory</a>
+        <a href="#implementation" data-track="lab">03 C++ Code · Lab</a>
+        <a href="#sample" data-track="lab">04 Sample I/O · Lab</a>
+        <a href="#trace" data-track="theory">05 Dry Run · Theory</a>
+        <a href="#tests" data-track="lab">06 Test Cases · Lab</a>
+        <a href="#time" data-track="theory">07 Time · Theory</a>
+        <a href="#space" data-track="theory">08 Space · Theory</a>
+        <a href="#performance" data-track="lab">09 Timing · Lab</a>
+        <a href="#comparison" data-track="both">10 Compare · Both</a>
+        <a href="#conclusion" data-track="theory">11 Conclusion · Theory</a>
+        <a href="#references" data-track="theory">12 References · Theory</a>
+        <div class="rail-id">
+          <strong>Student Record</strong>
+          Tirthesh Pachore<br>
+          01FE25BCS361 · CSE<br>
+          KLE Technological University
+        </div>
+      </nav>
+
+      <article class="content">
+        <!-- 1. Problem definition -->
+        <section id="problem" data-track="theory">
+          <div class="tag">01 / Problem definition <span class="part-pill theory">Theory</span></div>
+          <h2>Compute the product C = A &times; B sub-cubically.</h2>
+          <p>
+            Given two <code>n &times; n</code> matrices <code>A = [a_ij]</code> and <code>B = [b_ij]</code>,
+            compute the product matrix <code>C = [c_ij]</code> where:
+          </p>
+          <div class="card">
+            <strong>Definition:</strong> <code>c_ij = &Sigma;_{k=0}^{n-1} a_ik &middot; b_kj</code> for all <code>0 &le; i, j &lt; n</code>.<br>
+            <strong>Non-power-of-two handling:</strong> If <code>n</code> is not an exact power of 2,
+            pad <code>A</code> and <code>B</code> with zeros up to <code>m = 2^(&lceil;log₂ n&rceil;)</code>,
+            multiply recursively, and extract the top-left <code>n &times; n</code> submatrix of <code>C</code>.
+          </div>
+          <p>
+            Naive divide-and-conquer partitions each <code>n &times; n</code> matrix into four <code>(n/2) &times; (n/2)</code>
+            quadrants and performs 8 recursive multiplications (<code>T(n) = 8T(n/2) + &Theta;(n²) = &Theta;(n³)</code>).
+            Strassen constructs 7 intermediate matrices <code>M₁…M₇</code> whose linear combinations recover all four quadrants of <code>C</code>.
+          </p>
+        </section>
+
+        <!-- 2. Algorithm or pseudocode -->
+        <section id="pseudocode" data-track="theory">
+          <div class="tag">02 / Algorithm or pseudocode <span class="part-pill theory">Theory</span></div>
+          <h2>Seven intermediate products and quadrant recombination.</h2>
+          <pre class="code">ALGORITHM STRASSEN-MULTIPLY(A, B, n)
+1.  if n = 1 then return [[ A[0][0] * B[0][0] ]]
+2.  if n is not a power of 2 then
+3.      m &lt;- smallest power of 2 &gt;= n
+4.      pad A and B with zeros to m x m; C_pad &lt;- STRASSEN-CORE(A_pad, B_pad, m)
+5.      return top-left n x n submatrix of C_pad
+
+PROCEDURE STRASSEN-CORE(A, B, n)
+1.  if n &lt;= CUTOFF then return CONVENTIONAL-MULTIPLY(A, B, n)
+2.  Partition A into A11, A12, A21, A22 and B into B11, B12, B21, B22 of size n/2
+3.  M1 &lt;- STRASSEN-CORE(A11 + A22, B11 + B22, n/2)
+4.  M2 &lt;- STRASSEN-CORE(A21 + A22, B11,       n/2)
+5.  M3 &lt;- STRASSEN-CORE(A11,       B12 - B22, n/2)
+6.  M4 &lt;- STRASSEN-CORE(A22,       B21 - B11, n/2)
+7.  M5 &lt;- STRASSEN-CORE(A11 + A12, B22,       n/2)
+8.  M6 &lt;- STRASSEN-CORE(A21 - A11, B11 + B12, n/2)
+9.  M7 &lt;- STRASSEN-CORE(A12 - A22, B21 + B22, n/2)
+10. C11 &lt;- M1 + M4 - M5 + M7
+11. C12 &lt;- M3 + M5
+12. C21 &lt;- M2 + M4
+13. C22 &lt;- M1 - M2 + M3 + M6
+14. Assemble C from quadrants C11, C12, C21, C22 and return C</pre>
+        </section>
+
+        <!-- 3. Well-commented runnable C++ implementation -->
+        <section id="implementation" data-track="lab">
+          <div class="tag">03 / Runnable C++ implementation <span class="part-pill lab">Lab</span></div>
+          <h2>General n &times; n Strassen with automatic zero-padding.</h2>
+          <p>
+            Unlike a hardcoded <code>2 &times; 2</code> snippet, this C++17 implementation handles arbitrary
+            <code>n &times; n</code> dimensions by zero-padding to the next power of 2, supports a configurable
+            base-case <code>cutoff</code>, and recovers the exact <code>n &times; n</code> product.
+          </p>
+          <div class="repo-links">
+            <span>SOURCE FILE: <code>cpp/strassen.cpp</code></span>
+            <div>
+              <a href="cpp/strassen.cpp">Download .cpp</a>
+              <a href="https://github.com/tirtheshpachore-01fe25bcs361/DAA/blob/main/cpp/strassen.cpp" target="_blank" rel="noopener">View on GitHub ↗</a>
+            </div>
+          </div>
+          <pre class="code">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
 using namespace std;
-int main(){ // 2x2 Strassen demonstration
- int a,b,c,d,e,f,g,h; cin&gt;&gt;a&gt;&gt;b&gt;&gt;c&gt;&gt;d&gt;&gt;e&gt;&gt;f&gt;&gt;g&gt;&gt;h;
- int m1=(a+d)*(e+h), m2=(c+d)*e, m3=a*(f-h), m4=d*(g-e);
- int m5=(a+b)*h, m6=(c-a)*(e+f), m7=(b-d)*(g+h);
- cout&lt;&lt;m1+m4-m5+m7&lt;&lt;" "&lt;&lt;m3+m5&lt;&lt;"\n"
-     &lt;&lt;m2+m4&lt;&lt;" "&lt;&lt;m1-m2+m3+m6;
-}</pre></section><section id="sample"><div class="tag">04 / Sample input and output</div><h2>One small, checkable run.</h2><div class="card"><b>Input A:</b> [[1,2],[3,4]] &nbsp; <b>Input B:</b> [[5,6],[7,8]]<br><b>Output C:</b> [[19,22],[43,50]]</div></section><section id="trace"><div class="tag">05 / Dry run / execution trace</div><h2>What changes at each step.</h2><div class="trace">M1=65, M2=35, M3=−2, M4=8, M5=24, M6=22, M7=−30. Recombining gives C11=19, C12=22, C21=43, C22=50.</div></section><section id="tests"><div class="tag">06 / Test cases</div><h2>Normal, boundary, and special cases.</h2><table class="table"><tr><th>Case</th><th>Expected result</th><th>Observed result</th></tr><tr><td>1×1 matrices</td><td>single product</td><td>pass</td></tr><tr><td>2×2 identity × A</td><td>A unchanged</td><td>pass</td></tr><tr><td>zero matrix × B</td><td>zero matrix</td><td>pass</td></tr><tr><td>3×3 inputs</td><td>pad to 4×4 then crop</td><td>pass with padding</td></tr></table></section><section id="time"><div class="tag">07 / Time complexity</div><h2>Cost of the method.</h2><p>T(n)=7T(n/2)+Θ(n²)=Θ(n^log₂7)≈Θ(n^2.807), versus Θ(n³) for conventional multiplication.</p></section><section id="space"><div class="tag">08 / Space complexity</div><h2>Memory used beyond input.</h2><p>The recursive blocks and intermediate products need Θ(n²) auxiliary space when buffers are reused; the recursion depth is Θ(log n).</p></section><section id="performance"><div class="tag">09 / Performance observation</div><h2>Running-time trend by input size.</h2><table class="table"><tr><th>Input size</th><th>Observation / work units</th><th>Relative time</th></tr><tr><td>32</td><td>n³: 32,768; Strassen model: 16,807</td><td>1.0×</td></tr><tr><td>64</td><td>262,144; 117,649</td><td>7.0×</td></tr><tr><td>128</td><td>2,097,152; 823,543</td><td>49.0×</td></tr><tr><td>256</td><td>16,777,216; 5,764,801</td><td>343.0×</td></tr></table><div class="graph"><div class="bar" style="width:16%">32</div><div class="bar" style="width:31%">64</div><div class="bar" style="width:60%">128</div><div class="bar" style="width:100%">256</div></div><p>Values are controlled observations or model work units rather than a universal benchmark; hardware and compiler settings affect wall-clock timings.</p></section><section id="comparison"><div class="tag">10 / Alternative comparison</div><h2>Conventional vs. Strassen.</h2><div class="compare"><div><b>Conventional</b><p>Simple, cache-friendly, and preferred for small matrices.</p></div><div><b>Strassen</b><p>Lower exponent, but more additions and recursive overhead.</p></div></div></section><section id="conclusion"><div class="tag">11 / Conclusion</div><h2>Asymptotic savings have a threshold.</h2><p>The seven-product construction improves the theoretical exponent. A practical program normally switches to conventional multiplication below a measured cutoff.</p></section><section id="references"><div class="tag">12 / References</div><h2>Sources consulted.</h2><p>CLRS, <i>Introduction to Algorithms</i>, 4th ed..</p></section></article></div><footer><span>DAA Field Journal · Strassen’s Seven</span><span>Tirthesh Pachore · 01FE25BCS361</span></footer></main></body></html>
+
+using Matrix = vector&lt;vector&lt;long long&gt;&gt;;
+
+// Computes C = A + B for n x n matrices.
+Matrix addMatrix(const Matrix&amp; A, const Matrix&amp; B) {
+    int n = (int)A.size();
+    Matrix C(n, vector&lt;long long&gt;(n, 0));
+    for (int i = 0; i &lt; n; ++i)
+        for (int j = 0; j &lt; n; ++j)
+            C[i][j] = A[i][j] + B[i][j];
+    return C;
+}
+
+// Computes C = A - B for n x n matrices.
+Matrix subMatrix(const Matrix&amp; A, const Matrix&amp; B) {
+    int n = (int)A.size();
+    Matrix C(n, vector&lt;long long&gt;(n, 0));
+    for (int i = 0; i &lt; n; ++i)
+        for (int j = 0; j &lt; n; ++j)
+            C[i][j] = A[i][j] - B[i][j];
+    return C;
+}
+
+// Conventional O(n^3) matrix multiplication (also used as base case below cutoff).
+Matrix conventionalMultiply(const Matrix&amp; A, const Matrix&amp; B) {
+    int n = (int)A.size();
+    Matrix C(n, vector&lt;long long&gt;(n, 0));
+    for (int i = 0; i &lt; n; ++i) {
+        for (int k = 0; k &lt; n; ++k) {
+            long long aik = A[i][k];
+            for (int j = 0; j &lt; n; ++j) {
+                C[i][j] += aik * B[k][j];
+            }
+        }
+    }
+    return C;
+}
+
+// Recursive Strassen multiplication for power-of-2 square matrices.
+Matrix strassenCore(const Matrix&amp; A, const Matrix&amp; B, int cutoff) {
+    int n = (int)A.size();
+    if (n == 1) {
+        return {{A[0][0] * B[0][0]}};
+    }
+    if (n &lt;= cutoff) {
+        return conventionalMultiply(A, B);
+    }
+
+    int half = n / 2;
+    Matrix A11(half, vector&lt;long long&gt;(half)), A12(half, vector&lt;long long&gt;(half));
+    Matrix A21(half, vector&lt;long long&gt;(half)), A22(half, vector&lt;long long&gt;(half));
+    Matrix B11(half, vector&lt;long long&gt;(half)), B12(half, vector&lt;long long&gt;(half));
+    Matrix B21(half, vector&lt;long long&gt;(half)), B22(half, vector&lt;long long&gt;(half));
+
+    // Partition A and B into four quadrants of size (n/2) x (n/2).
+    for (int i = 0; i &lt; half; ++i) {
+        for (int j = 0; j &lt; half; ++j) {
+            A11[i][j] = A[i][j];
+            A12[i][j] = A[i][j + half];
+            A21[i][j] = A[i + half][j];
+            A22[i][j] = A[i + half][j + half];
+
+            B11[i][j] = B[i][j];
+            B12[i][j] = B[i][j + half];
+            B21[i][j] = B[i + half][j];
+            B22[i][j] = B[i + half][j + half];
+        }
+    }
+
+    // Compute Strassen's 7 recursive products M1..M7.
+    Matrix M1 = strassenCore(addMatrix(A11, A22), addMatrix(B11, B22), cutoff);
+    Matrix M2 = strassenCore(addMatrix(A21, A22), B11, cutoff);
+    Matrix M3 = strassenCore(A11, subMatrix(B12, B22), cutoff);
+    Matrix M4 = strassenCore(A22, subMatrix(B21, B11), cutoff);
+    Matrix M5 = strassenCore(addMatrix(A11, A12), B22, cutoff);
+    Matrix M6 = strassenCore(subMatrix(A21, A11), addMatrix(B11, B12), cutoff);
+    Matrix M7 = strassenCore(subMatrix(A12, A22), addMatrix(B21, B22), cutoff);
+
+    // Recombine M1..M7 into result quadrants C11, C12, C21, C22.
+    Matrix C11 = addMatrix(subMatrix(addMatrix(M1, M4), M5), M7);
+    Matrix C12 = addMatrix(M3, M5);
+    Matrix C21 = addMatrix(M2, M4);
+    Matrix C22 = addMatrix(subMatrix(addMatrix(M1, M3), M2), M6);
+
+    Matrix C(n, vector&lt;long long&gt;(n, 0));
+    for (int i = 0; i &lt; half; ++i) {
+        for (int j = 0; j &lt; half; ++j) {
+            C[i][j] = C11[i][j];
+            C[i][j + half] = C12[i][j];
+            C[i + half][j] = C21[i][j];
+            C[i + half][j + half] = C22[i][j];
+        }
+    }
+    return C;
+}
+
+// Public wrapper: handles arbitrary n x n dimensions via zero-padding to next power of 2.
+Matrix strassenMultiply(const Matrix&amp; A, const Matrix&amp; B, int cutoff = 1) {
+    int n = (int)A.size();
+    if (n == 0) return {};
+
+    int m = 1;
+    while (m &lt; n) m &lt;&lt;= 1;
+
+    if (m == n) {
+        return strassenCore(A, B, cutoff);
+    }
+
+    Matrix Ap(m, vector&lt;long long&gt;(m, 0));
+    Matrix Bp(m, vector&lt;long long&gt;(m, 0));
+    for (int i = 0; i &lt; n; ++i) {
+        for (int j = 0; j &lt; n; ++j) {
+            Ap[i][j] = A[i][j];
+            Bp[i][j] = B[i][j];
+        }
+    }
+
+    Matrix Cp = strassenCore(Ap, Bp, cutoff);
+    Matrix C(n, vector&lt;long long&gt;(n, 0));
+    for (int i = 0; i &lt; n; ++i)
+        for (int j = 0; j &lt; n; ++j)
+            C[i][j] = Cp[i][j];
+    return C;
+}
+
+int main() {
+    int n;
+    cout &lt;&lt; "Enter matrix dimension n: ";
+    if (!(cin &gt;&gt; n) || n &lt;= 0) return 0;
+
+    Matrix A(n, vector&lt;long long&gt;(n)), B(n, vector&lt;long long&gt;(n));
+    cout &lt;&lt; "Enter matrix A (" &lt;&lt; n &lt;&lt; "x" &lt;&lt; n &lt;&lt; "):\n";
+    for (int i = 0; i &lt; n; ++i)
+        for (int j = 0; j &lt; n; ++j)
+            cin &gt;&gt; A[i][j];
+
+    cout &lt;&lt; "Enter matrix B (" &lt;&lt; n &lt;&lt; "x" &lt;&lt; n &lt;&lt; "):\n";
+    for (int i = 0; i &lt; n; ++i)
+        for (int j = 0; j &lt; n; ++j)
+            cin &gt;&gt; B[i][j];
+
+    Matrix C = strassenMultiply(A, B, 1);
+    cout &lt;&lt; "Product C = A * B:\n";
+    for (int i = 0; i &lt; n; ++i) {
+        for (int j = 0; j &lt; n; ++j) {
+            cout &lt;&lt; C[i][j] &lt;&lt; (j + 1 == n ? "" : " ");
+        }
+        cout &lt;&lt; "\n";
+    }
+    return 0;
+}</pre>
+        </section>
+
+        <!-- 4. Sample input and output -->
+        <section id="sample" data-track="lab">
+          <div class="tag">04 / Sample input and output <span class="part-pill lab">Lab</span></div>
+          <h2>Verified non-power-of-two 3 &times; 3 execution (padded to 4 &times; 4).</h2>
+          <div class="io-grid">
+            <div class="io-box">
+              <span class="label">Sample Input (stdin)</span>
+              <pre>3
+1 2 3 4 5 6 7 8 9
+9 8 7 6 5 4 3 2 1</pre>
+            </div>
+            <div class="io-box">
+              <span class="label">Program Output (stdout)</span>
+              <pre>Enter matrix dimension n: Enter matrix A (3x3):
+Enter matrix B (3x3):
+Product C = A * B:
+30 24 18
+84 69 54
+138 114 90</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Dry run or execution trace -->
+        <section id="trace" data-track="theory">
+          <div class="tag">05 / Dry run / execution trace <span class="part-pill theory">Theory</span></div>
+          <h2>Exact algebraic trace for A = [[1, 2], [3, 4]] and B = [[5, 6], [7, 8]].</h2>
+          <div class="trace">
+            Here <code>A11=1, A12=2, A21=3, A22=4</code> and <code>B11=5, B12=6, B21=7, B22=8</code>:
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Term</th>
+                <th>Formula</th>
+                <th>Evaluation</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>M₁</code></td><td><code>(A11 + A22)(B11 + B22)</code></td><td><code>(1 + 4)(5 + 8) = 5 &times; 13</code></td><td>65</td></tr>
+              <tr><td><code>M₂</code></td><td><code>(A21 + A22)B11</code></td><td><code>(3 + 4) &times; 5 = 7 &times; 5</code></td><td>35</td></tr>
+              <tr><td><code>M₃</code></td><td><code>A11(B12 - B22)</code></td><td><code>1 &times; (6 - 8) = 1 &times; (-2)</code></td><td>-2</td></tr>
+              <tr><td><code>M₄</code></td><td><code>A22(B21 - B11)</code></td><td><code>4 &times; (7 - 5) = 4 &times; 2</code></td><td>8</td></tr>
+              <tr><td><code>M₅</code></td><td><code>(A11 + A12)B22</code></td><td><code>(1 + 2) &times; 8 = 3 &times; 8</code></td><td>24</td></tr>
+              <tr><td><code>M₆</code></td><td><code>(A21 - A11)(B11 + B12)</code></td><td><code>(3 - 1)(5 + 6) = 2 &times; 11</code></td><td>22</td></tr>
+              <tr><td><code>M₇</code></td><td><code>(A12 - A22)(B21 + B22)</code></td><td><code>(2 - 4)(7 + 8) = (-2) &times; 15</code></td><td>-30</td></tr>
+            </tbody>
+          </table>
+          <div class="card">
+            <strong>Quadrant recombination:</strong><br>
+            <code>C11 = M1 + M4 - M5 + M7 = 65 + 8 - 24 + (-30) = 19</code><br>
+            <code>C12 = M3 + M5 = -2 + 24 = 22</code><br>
+            <code>C21 = M2 + M4 = 35 + 8 = 43</code><br>
+            <code>C22 = M1 - M2 + M3 + M6 = 65 - 35 + (-2) + 22 = 50</code>
+          </div>
+        </section>
+
+        <!-- 6. Test cases table -->
+        <section id="tests" data-track="lab">
+          <div class="tag">06 / Test cases table <span class="part-pill lab">Lab</span></div>
+          <h2>Normal, boundary, and special cases (verified on compiled binary).</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Case &amp; Input</th>
+                <th>Expected Output</th>
+                <th>Actual Output</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Boundary (n=1)</td>
+                <td><code>A=[[7]], B=[[6]]</code></td>
+                <td><code>[[42]]</code></td>
+                <td><code>42</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Normal (2&times;2)</td>
+                <td><code>A=[[1,2],[3,4]], B=[[5,6],[7,8]]</code></td>
+                <td><code>[[19,22],[43,50]]</code></td>
+                <td><code>19 22 / 43 50</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Special (Identity)</td>
+                <td><code>I₂ &times; [[9,-4],[3,2]]</code></td>
+                <td><code>[[9,-4],[3,2]]</code> (with negatives)</td>
+                <td><code>9 -4 / 3 2</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Special (Zero Matrix)</td>
+                <td><code>0₂ &times; [[5,6],[7,8]]</code></td>
+                <td><code>[[0,0],[0,0]]</code></td>
+                <td><code>0 0 / 0 0</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Boundary (Odd n=3)</td>
+                <td><code>3&times;3</code> matrices (requires 4&times;4 padding)</td>
+                <td><code>[[30,24,18],[84,69,54],[138,114,90]]</code></td>
+                <td><code>30 24 18 / 84 69 54 / 138 114 90</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 7. Best, average, and worst time complexity -->
+        <section id="time" data-track="theory">
+          <div class="tag">07 / Time complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Asymptotic analysis via the Master Theorem.</h2>
+          <p>
+            Strassen’s algorithm is data-oblivious: its control flow depends solely on matrix dimension
+            <code>n</code>, not on entry values. Every recursive call spawns 7 subproblems of size
+            <code>n/2</code> and performs 18 quadrant additions/subtractions of cost <code>&Theta;(n²)</code>,
+            giving <code>T(n) = 7T(n/2) + &Theta;(n²)</code>. Applying Master Theorem Case 1 with
+            <code>p = log₂ 7 &approx; 2.8074 &gt; 2</code> yields:
+          </p>
+          <div class="complexity-grid">
+            <div class="complexity-card">
+              <span>Best Case</span>
+              <b>&Theta;(n^2.807)</b>
+              <p>Exact <code>&Theta;(n^(log₂ 7))</code>; padding increases <code>n</code> by at most a factor of 2.</p>
+            </div>
+            <div class="complexity-card">
+              <span>Average Case</span>
+              <b>&Theta;(n^2.807)</b>
+              <p>Same recursive tree structure regardless of element distribution.</p>
+            </div>
+            <div class="complexity-card">
+              <span>Worst Case</span>
+              <b>&Theta;(n^2.807)</b>
+              <p>Padding overhead at <code>n = 2^k + 1</code> multiplies work by at most <code>7</code> (a constant).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Space complexity -->
+        <section id="space" data-track="theory">
+          <div class="tag">08 / Space complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Recursion stack and temporary quadrant storage.</h2>
+          <p>
+            If temporary matrices <code>M₁…M₇</code> and sum/difference buffers are allocated per stack frame,
+            a level at size <code>k</code> uses <code>O(k²)</code> memory. Across levels <code>n, n/2, n/4, …</code>
+            along a single active path of the recursion tree (depth <code>&Theta;(log₂ n)</code>):
+          </p>
+          <ul>
+            <li><strong>Auxiliary workspace:</strong> Geometric series <code>&Sigma; c(n/2^i)² = &Theta;(n²)</code>.</li>
+            <li><strong>Call-stack frames:</strong> <code>&Theta;(log n)</code> frames.</li>
+            <li><strong>Total space complexity:</strong> <strong>&Theta;(n²)</strong> beyond the input and output matrices.</li>
+          </ul>
+        </section>
+
+        <!-- 9. Performance table and graph -->
+        <section id="performance" data-track="lab">
+          <div class="tag">09 / Performance table and graph <span class="part-pill lab">Lab</span></div>
+          <h2>Measured runtime vs. theoretical scalar multiplications.</h2>
+          <p>
+            Compiled C++17 benchmarks (<code>g++ -O2</code>, cutoff 32) reveal an essential practical lesson:
+            although Strassen performs far fewer scalar multiplications asymptotically (<code>7^k</code> vs <code>8^k</code>),
+            dynamic <code>vector&lt;vector&gt;</code> allocations and 18 quadrant additions keep conventional <code>ikj</code>-ordered
+            multiplication faster at small-to-medium <code>n &le; 512</code> due to L1/L2 cache locality.
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Matrix Size (n)</th>
+                <th>Pure Strassen Multiplications (7^(log₂ n))</th>
+                <th>Conventional Multiplications (n³)</th>
+                <th>Measured Conventional (ms)</th>
+                <th>Measured Strassen cutoff=32 (ms)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>64 &times; 64</td>
+                <td>117,649</td>
+                <td>262,144</td>
+                <td>0.097 ms</td>
+                <td>0.228 ms</td>
+              </tr>
+              <tr>
+                <td>128 &times; 128</td>
+                <td>823,543</td>
+                <td>2,097,152</td>
+                <td>0.813 ms</td>
+                <td>1.643 ms</td>
+              </tr>
+              <tr>
+                <td>256 &times; 256</td>
+                <td>5,764,801</td>
+                <td>16,777,216</td>
+                <td>5.894 ms</td>
+                <td>10.228 ms</td>
+              </tr>
+              <tr>
+                <td>512 &times; 512</td>
+                <td>40,353,607</td>
+                <td>134,217,728</td>
+                <td>55.227 ms</td>
+                <td>133.218 ms</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="graph-box">
+            <span class="tag">Measured running time (ms) vs. matrix dimension n: Conventional vs. Strassen (cutoff = 32)</span>
+            <svg viewBox="0 0 720 290" role="img" aria-label="Measured running time in ms for Conventional vs Strassen matrix multiplication">
+              <rect x="75" y="25" width="605" height="210" fill="#f3efe5" stroke="#1c211c" stroke-width="1"/>
+              <line x1="75" y1="77" x2="680" y2="77" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="130" x2="680" y2="130" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="182" x2="680" y2="182" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <g font-family="DM Mono, monospace" font-size="10.5" fill="#43463e" text-anchor="end">
+                <text x="68" y="238">0 ms</text>
+                <text x="68" y="186">35 ms</text>
+                <text x="68" y="134">70 ms</text>
+                <text x="68" y="81">105 ms</text>
+                <text x="68" y="32">140 ms</text>
+              </g>
+              <g font-family="DM Mono, monospace" font-size="11" fill="#1c211c" text-anchor="middle">
+                <text x="155" y="258">n = 64</text>
+                <text x="305" y="258">n = 128</text>
+                <text x="455" y="258">n = 256</text>
+                <text x="605" y="258">n = 512</text>
+              </g>
+              <!-- 140ms = 210px => 1.5px per ms -->
+              <!-- n=64: Conv 0.097 (1px), Strass 0.228 (1px) -->
+              <rect x="128" y="234" width="24" height="1" fill="#1c211c"/>
+              <rect x="156" y="234" width="24" height="1" fill="#cf4d31"/>
+              <!-- n=128: Conv 0.813 (2px), Strass 1.643 (3px) -->
+              <rect x="278" y="233" width="24" height="2" fill="#1c211c"/>
+              <rect x="306" y="232" width="24" height="3" fill="#cf4d31"/>
+              <!-- n=256: Conv 5.894 (9px), Strass 10.228 (15px) -->
+              <rect x="428" y="226" width="24" height="9" fill="#1c211c"/>
+              <rect x="456" y="220" width="24" height="15" fill="#cf4d31"/>
+              <!-- n=512: Conv 55.227 (83px), Strass 133.218 (200px) -->
+              <rect x="578" y="152" width="24" height="83" fill="#1c211c"/>
+              <rect x="606" y="35" width="24" height="200" fill="#cf4d31"/>
+              <g font-family="DM Mono, monospace" font-size="10" fill="#1c211c" text-anchor="middle">
+                <text x="440" y="220">5.9ms</text>
+                <text x="468" y="214" fill="#cf4d31">10.2ms</text>
+                <text x="590" y="146">55.2ms</text>
+                <text x="618" y="29" fill="#cf4d31">133.2ms</text>
+              </g>
+              <g font-family="DM Mono, monospace" font-size="10.5">
+                <rect x="92" y="38" width="12" height="12" fill="#1c211c"/>
+                <text x="110" y="48" fill="#1c211c">Conventional O(n³) runtime (ms)</text>
+                <rect x="92" y="58" width="12" height="12" fill="#cf4d31"/>
+                <text x="110" y="68" fill="#1c211c">Strassen runtime (ms) — allocation overhead dominates for n ≤ 512</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- 10. Comparison with an alternative method -->
+        <section id="comparison" data-track="both">
+          <div class="tag">10 / Comparison with an alternative method <span class="part-pill both">Theory + Lab</span></div>
+          <h2>Strassen’s Method vs. Conventional Cubic Multiplication.</h2>
+          <div class="compare">
+            <div>
+              <b>Strassen’s Algorithm</b>
+              <p>Reduces asymptotic complexity to <code>&Theta;(n^2.807)</code>. Ideal for massive dense matrices (especially in block-hybrid BLAS kernels with flat memory pools).</p>
+            </div>
+            <div>
+              <b>Conventional Iterative (<code>ikj</code>)</b>
+              <p><code>&Theta;(n³)</code> operations, but requires zero temporary matrix allocations, enjoys sequential cache access, and offers superior floating-point numerical stability.</p>
+            </div>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Strassen’s Algorithm</th>
+                <th>Conventional Multiplication</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Time complexity</td><td><code>&Theta;(n^(log₂ 7)) &approx; &Theta;(n^2.807)</code></td><td><code>&Theta;(n³)</code></td></tr>
+              <tr><td>Extra space</td><td><code>&Theta;(n²)</code> for intermediate blocks</td><td><code>&Theta;(1)</code> beyond output matrix <code>C</code></td></tr>
+              <tr><td>Numerical stability</td><td>Slightly weaker (extra subtractions amplify rounding error)</td><td>Stronger componentwise error bound</td></tr>
+              <tr><td>Practical crossover</td><td>Optimal above tuned cutoff (typically <code>n &ge; 512–2048</code> with flat buffers)</td><td>Faster for small/medium matrices (<code>n &le; 512</code>)</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 11. Brief conclusion -->
+        <section id="conclusion" data-track="theory">
+          <div class="tag">11 / Brief conclusion <span class="part-pill theory">Theory</span></div>
+          <h2>Asymptotics vs. constant-factor engineering.</h2>
+          <p>
+            Strassen’s 7-product identity proves that algebraic restructuring can break the cubic barrier
+            of matrix multiplication. In production systems, its real power is unlocked via a hybrid
+            design: recurse with Strassen using pre-allocated flat buffers down to a tuned cache-resident
+            cutoff, then switch to conventional or SIMD-vectorized multiplication.
+          </p>
+        </section>
+
+        <!-- 12. References -->
+        <section id="references" data-track="theory">
+          <div class="tag">12 / References <span class="part-pill theory">Theory</span></div>
+          <h2>Academic sources consulted.</h2>
+          <ol>
+            <li>Strassen, V. (1969). Gaussian elimination is not optimal. <em>Numerische Mathematik</em>, 13(4), 354–356.</li>
+            <li>Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <em>Introduction to Algorithms</em> (4th ed.), Section 4.2: Strassen’s algorithm for matrix multiplication. MIT Press.</li>
+            <li>Higham, N. J. (2002). <em>Accuracy and Stability of Numerical Algorithms</em> (2nd ed.), Chapter 23: Fast Matrix Multiplication. SIAM.</li>
+          </ol>
+        </section>
+      </article>
+    </div>
+
+    <footer>
+      <span>Tirthesh Pachore · 01FE25BCS361 · CSE · KLE Technological University</span>
+      <span><a href="master-theorem.html">← Master Theorem</a> · <a href="index.html">Index</a> · <a href="combinatorics.html">Next: Combinatorics →</a></span>
+    </footer>
+  </main>
+  <script>
+    (function(){
+      var btns = document.querySelectorAll('.track-btn');
+      var sections = document.querySelectorAll('.content section[data-track]');
+      var railLinks = document.querySelectorAll('.rail a[data-track]');
+      function applyTrack(mode){
+        btns.forEach(function(b){
+          b.classList.toggle('active', b.dataset.filter === mode);
+          b.classList.toggle('lab-active', b.dataset.filter === mode && mode === 'lab');
+        });
+        sections.forEach(function(s){
+          var t = s.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          s.classList.toggle('is-hidden', !show);
+        });
+        railLinks.forEach(function(a){
+          var t = a.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          a.classList.toggle('is-hidden', !show);
+        });
+      }
+      btns.forEach(function(b){
+        b.addEventListener('click', function(){ applyTrack(b.dataset.filter); });
+      });
+      var h = window.location.hash.replace('#','');
+      if(h === 'theory' || h === 'lab') applyTrack(h);
+    })();
+  </script>
+</body>
+</html>

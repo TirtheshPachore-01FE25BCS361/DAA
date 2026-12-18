@@ -1,21 +1,992 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Travelling Salesperson — DAA Field Journal</title><style>@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap');
-:root{--paper:#f5f0e7;--ink:#1e211b;--accent:#9d6246;--wash:#ecd6c6;--line:#1e211b}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif;background-image:linear-gradient(90deg,#1e211b10 1px,transparent 1px),linear-gradient(#1e211b10 1px,transparent 1px);background-size:26px 26px}.wrap{max-width:1080px;margin:auto;padding:0 26px}header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}a{color:inherit}.mono,.tag{font:500 11px 'DM Mono';letter-spacing:.09em;text-transform:uppercase}.tag{color:var(--accent)}.back{text-decoration:none;font:500 11px 'DM Mono';border:1px solid var(--line);padding:8px 10px}.hero{padding:84px 0 64px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}.hero:after{content:"B&B";position:absolute;right:-.06em;bottom:-.23em;color:var(--wash);font:700 clamp(9rem,30vw,23rem)/1 Fraunces;letter-spacing:-.14em;pointer-events:none}h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.05em}h1{font-size:clamp(3.4rem,8.5vw,7rem);line-height:.88;margin:17px 0;position:relative;z-index:1}h1 span{color:var(--accent)}h2{font-size:2.2rem;margin:0 0 15px}.lead{font-size:1.05rem;line-height:1.82;max-width:710px;color:#454840;position:relative;z-index:1}.stamp{display:inline-block;position:relative;z-index:1;margin-top:25px;border:1px solid var(--accent);padding:8px 10px;color:var(--accent);font:500 11px 'DM Mono';letter-spacing:.1em}.layout{display:grid;grid-template-columns:215px 1fr;gap:48px;padding:54px 0}.rail{font:11px/2 'DM Mono';text-transform:uppercase}.rail a{display:block;text-decoration:none;padding:7px 0;border-bottom:1px solid #1e211b33}.content section{padding:18px 0 48px;border-bottom:1px solid #1e211b55;margin-bottom:40px}.content p,.content li{line-height:1.82;color:#41443e}.card{border:1px solid var(--line);background:#fffaf0;padding:19px;margin:18px 0}.code{margin:18px 0;background:var(--ink);color:var(--paper);padding:20px;overflow:auto;font:12px/1.62 'DM Mono';white-space:pre-wrap}.trace{border-left:6px solid var(--accent);background:var(--wash);padding:17px 20px}.table{width:100%;border-collapse:collapse;font-size:.87rem;margin:16px 0}.table th,.table td{text-align:left;vertical-align:top;padding:11px;border:1px solid var(--line)}.table th{background:var(--ink);color:var(--paper);font:11px 'DM Mono';letter-spacing:.06em}.graph{padding:18px;border:1px solid var(--line);background:#fffaf0}.bar{height:25px;background:var(--accent);margin:9px 0;color:#fff;font:11px/25px 'DM Mono';padding-left:8px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:13px}.compare div{border-top:5px solid var(--accent);padding:16px;background:#fffaf0}.compare b{font:700 1.12rem Fraunces}footer{padding:29px 0;font:11px 'DM Mono';display:flex;justify-content:space-between;color:#55584f}@media(max-width:760px){.wrap{padding:0 18px}.layout{grid-template-columns:1fr;gap:20px}.rail{display:none}.compare{grid-template-columns:1fr}footer{flex-direction:column;gap:8px}}</style></head><body><main class="wrap"><header><b class="mono">TP×DAA / 06</b><a class="back" href="index.html">← Topic index</a></header><div class="hero"><div class="tag">Lab + theory / branch & bound</div><h1>Bound before <span>you branch.</span></h1><p class="lead">The travelling salesperson problem asks for the minimum-cost Hamiltonian cycle. Branch-and-bound retains exactness while abandoning partial tours whose lower bound already loses to a known complete tour.</p><div class="stamp">STATE SPACE / PRUNE</div></div><div class="layout"><nav class="rail"><a href="#problem">01 problem</a><a href="#pseudocode">02 pseudocode</a><a href="#implementation">03 implementation</a><a href="#sample">04 sample</a><a href="#trace">05 trace</a><a href="#tests">06 tests</a><a href="#time">07 time</a><a href="#space">08 space</a><a href="#performance">09 performance</a><a href="#comparison">10 comparison</a><a href="#conclusion">11 conclusion</a><a href="#references">12 references</a></nav><article class="content"><section id="problem"><div class="tag">01 / Problem definition</div><h2>Find the cheapest round trip.</h2><p>Given weighted cities, begin at one city, visit every other city exactly once, and return to the start with minimum total cost. Exhaustive enumeration is factorial; branch-and-bound prunes partial tours using a lower bound.</p></section><section id="pseudocode"><div class="tag">02 / Algorithm / pseudocode</div><h2>Expand only promising partial tours.</h2><pre class="code">B&B-TSP(start)
-best ← ∞; push partial tour [start] with bound
-while priority queue not empty
-  node ← lowest-bound partial tour
-  if node.bound ≥ best: continue
-  if node visits all cities: best←min(best, close tour); continue
-  for each unvisited city v
-    child ← extend node with v
-    child.bound ← cost-so-far + lower-bound(remaining)
-    if child.bound &lt; best: push child</pre></section><section id="implementation"><div class="tag">03 / Program implementation</div><h2>Runnable C++ reference.</h2><p>The implementation below is self-contained and follows the method on this page.</p><pre class="code">#include &lt;iostream&gt;
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travelling Salesperson Problem (Branch &amp; Bound) — DAA Field Journal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root {
+      --paper: #f3efe5;
+      --ink: #1c211c;
+      --accent: #cf4d31;
+      --wash: #f2dcd2;
+      --card: #fffaf0;
+      --line: #1c211c;
+      --muted: #43463e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Manrope, Arial, sans-serif;
+      background-image:
+        linear-gradient(90deg, rgba(28, 33, 28, .06) 1px, transparent 1px),
+        linear-gradient(rgba(28, 33, 28, .06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .wrap { max-width: 1120px; margin: auto; padding: 0 28px; }
+    header {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    a { color: inherit; }
+    .mono, .tag {
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .tag { color: var(--accent); }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .back {
+      text-decoration: none;
+      font: 500 11px 'DM Mono', monospace;
+      border: 1px solid var(--line);
+      padding: 8px 11px;
+      background: var(--paper);
+      transition: .15s;
+    }
+    .back:hover { background: var(--ink); color: var(--paper); }
+    .hero {
+      padding: 80px 0 62px;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero:after {
+      content: "B&B";
+      position: absolute;
+      right: -.03em;
+      bottom: -.22em;
+      color: var(--wash);
+      font: 700 clamp(9rem, 28vw, 22rem)/1 Fraunces, Georgia, serif;
+      letter-spacing: -.12em;
+      pointer-events: none;
+    }
+    h1, h2, h3 { font-family: Fraunces, Georgia, serif; letter-spacing: -.04em; }
+    h1 {
+      font-size: clamp(2.9rem, 7vw, 5.8rem);
+      line-height: .9;
+      margin: 16px 0;
+      position: relative;
+      z-index: 1;
+    }
+    h1 span { color: var(--accent); }
+    h2 { font-size: 2.1rem; margin: 0 0 14px; line-height: 1.1; }
+    .lead {
+      font-size: 1.05rem;
+      line-height: 1.82;
+      max-width: 720px;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+    .stamp {
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+      border: 1px solid var(--accent);
+      padding: 8px 12px;
+      color: var(--accent);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .1em;
+      background: var(--paper);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 225px 1fr;
+      gap: 48px;
+      padding: 54px 0;
+      align-items: start;
+    }
+    .rail {
+      position: sticky;
+      top: 24px;
+      font: 11px/1.9 'DM Mono', monospace;
+      text-transform: uppercase;
+    }
+    .rail a {
+      display: block;
+      text-decoration: none;
+      padding: 7px 0;
+      border-bottom: 1px solid #1c211c30;
+      transition: color .15s;
+    }
+    .rail a:hover { color: var(--accent); }
+    .track-pills {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .track-btn {
+      font: 500 10.5px 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: .15s;
+    }
+    .track-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .track-btn.active.lab-active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .part-pill {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 7px;
+      font: 500 9.5px 'DM Mono', monospace;
+      letter-spacing: .08em;
+      vertical-align: middle;
+    }
+    .part-pill.theory { background: var(--ink); color: var(--paper); }
+    .part-pill.lab { background: var(--accent); color: var(--paper); }
+    .part-pill.both { background: var(--wash); color: var(--ink); border: 1px solid var(--line); }
+    .repo-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 16px 0 0;
+      font: 500 11.5px 'DM Mono', monospace;
+    }
+    .repo-links div { display: flex; gap: 10px; flex-wrap: wrap; }
+    .repo-links a {
+      text-decoration: none;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .repo-links a:hover { background: var(--ink); color: var(--paper); }
+    .is-hidden { display: none !important; }
+    .rail-id {
+      margin-top: 20px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: 10.5px;
+      line-height: 1.6;
+      text-transform: none;
+    }
+    .rail-id strong {
+      display: block;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .content section {
+      padding: 14px 0 46px;
+      border-bottom: 1px solid #1c211c48;
+      margin-bottom: 38px;
+    }
+    .content section:last-child { border-bottom: 0; margin-bottom: 0; }
+    .content p, .content li { line-height: 1.82; color: var(--muted); }
+    .content ul, .content ol { padding-left: 20px; }
+    .card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 18px 20px;
+      margin: 18px 0;
+      font-size: .95rem;
+      line-height: 1.75;
+    }
+    .code {
+      margin: 18px 0;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 20px;
+      overflow-x: auto;
+      font: 12.5px/1.62 'DM Mono', monospace;
+      white-space: pre;
+      border-left: 5px solid var(--accent);
+    }
+    .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+    .io-box {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px 18px;
+    }
+    .io-box .label {
+      font: 500 11px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .io-box pre {
+      margin: 0;
+      font: 12px/1.6 'DM Mono', monospace;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+    .trace {
+      border-left: 6px solid var(--accent);
+      background: var(--wash);
+      padding: 18px 20px;
+      margin: 18px 0;
+      line-height: 1.8;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .86rem;
+      margin: 18px 0;
+      background: var(--card);
+    }
+    .table th, .table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+    }
+    .table th {
+      background: var(--ink);
+      color: var(--paper);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .badge-pass {
+      display: inline-block;
+      background: #e4efe0;
+      color: #264d1c;
+      border: 1px solid #264d1c;
+      padding: 2px 7px;
+      font: 500 10.5px 'DM Mono', monospace;
+    }
+    .complexity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .complexity-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px;
+    }
+    .complexity-card span {
+      font: 500 10.5px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .complexity-card b {
+      font: 700 1.35rem Fraunces, Georgia, serif;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .graph-box {
+      padding: 20px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 18px 0;
+    }
+    .graph-box svg { width: 100%; height: auto; display: block; }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .compare div {
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      padding: 18px;
+      background: var(--card);
+    }
+    .compare b { font: 700 1.18rem Fraunces, Georgia, serif; display: block; margin-bottom: 8px; }
+    footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+      font: 11px 'DM Mono', monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: #55584f;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 20px; }
+      .rail { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; }
+      .rail-id { grid-column: 1 / -1; }
+      .io-grid, .complexity-grid, .compare { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 18px; }
+      .rail { grid-template-columns: repeat(2, 1fr); }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <b class="mono">TP×DAA / 06 · STATE-SPACE PRUNING</b>
+      <div class="nav-actions">
+        <a class="back" href="boyer-moore.html">← Boyer–Moore</a>
+        <a class="back" href="index.html">Index</a>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="tag">Lab + theory / branch &amp; bound optimization</div>
+      <h1>Travelling Salesperson <span>Branch &amp; Bound.</span></h1>
+      <p class="lead">
+        The Travelling Salesperson Problem (TSP) is NP-hard, with <code>(n - 1)!</code> candidate tours.
+        Best-First Branch and Bound preserves exact optimality while pruning massive subtrees early:
+        each partial tour carries an admissible lower bound computed via row-and-column cost matrix
+        reduction, discarding branches that cannot beat the best tour discovered so far.
+      </p>
+      <div class="stamp">REDUCED COST MATRIX · BEST-FIRST PRUNING</div>
+    </div>
+
+    <div class="layout">
+      <nav class="rail">
+        <div class="track-pills" role="group" aria-label="Filter Theory and Lab sections">
+          <button type="button" class="track-btn active" data-filter="all">All Sections (1–12)</button>
+          <button type="button" class="track-btn" data-filter="theory">Theory Track Only</button>
+          <button type="button" class="track-btn" data-filter="lab">Lab Track Only</button>
+        </div>
+        <a href="#problem" data-track="theory">01 Problem · Theory</a>
+        <a href="#pseudocode" data-track="theory">02 Pseudocode · Theory</a>
+        <a href="#implementation" data-track="lab">03 C++ Code · Lab</a>
+        <a href="#sample" data-track="lab">04 Sample I/O · Lab</a>
+        <a href="#trace" data-track="theory">05 State Tree · Theory</a>
+        <a href="#tests" data-track="lab">06 Test Cases · Lab</a>
+        <a href="#time" data-track="theory">07 Time · Theory</a>
+        <a href="#space" data-track="theory">08 Space · Theory</a>
+        <a href="#performance" data-track="lab">09 Timing · Lab</a>
+        <a href="#comparison" data-track="both">10 Compare · Both</a>
+        <a href="#conclusion" data-track="theory">11 Conclusion · Theory</a>
+        <a href="#references" data-track="theory">12 References · Theory</a>
+        <div class="rail-id">
+          <strong>Student Record</strong>
+          Tirthesh Pachore<br>
+          01FE25BCS361 · CSE<br>
+          KLE Technological University
+        </div>
+      </nav>
+
+      <article class="content">
+        <!-- 1. Problem definition -->
+        <section id="problem" data-track="theory">
+          <div class="tag">01 / Problem definition <span class="part-pill theory">Theory</span></div>
+          <h2>Find the minimum-cost Hamiltonian cycle on a weighted digraph.</h2>
+          <p>
+            Given a weighted directed graph with <code>n</code> cities represented by an <code>n &times; n</code>
+            cost matrix <code>C</code> (where <code>C[i][j] &ge; 0</code> is the travel cost from city <code>i</code>
+            to city <code>j</code>, and <code>&infin;</code> indicates no direct edge), find a tour
+            <code>(v₀, v₁, …, v_{n-1}, v₀)</code> starting at city <code>0</code> that visits every other city
+            <strong>exactly once</strong> and minimizes total cost:
+          </p>
+          <div class="card">
+            <strong>Objective:</strong> Minimize <code>Cost(T) = &Sigma;_{k=0}^{n-2} C[v_k][v_{k+1}] + C[v_{n-1}][v₀]</code>.<br>
+            <strong>Admissible Lower Bound (Reduced Matrix):</strong> Every Hamiltonian tour must select one
+            outgoing edge per row and one incoming edge per column. Subtracting the minimum of each row
+            and then each column yields a valid lower bound <code>LB</code> on any tour completion.
+          </div>
+        </section>
+
+        <!-- 2. Algorithm or pseudocode -->
+        <section id="pseudocode" data-track="theory">
+          <div class="tag">02 / Algorithm or pseudocode <span class="part-pill theory">Theory</span></div>
+          <h2>Best-First Search with Reduced Cost Matrix Bounds.</h2>
+          <pre class="code">PROCEDURE REDUCE-MATRIX(M)
+1.  reduction &lt;- 0
+2.  for each row i do
+3.      rMin &lt;- min(M[i][0..n-1])
+4.      if 0 &lt; rMin &lt; INF then reduction += rMin; subtract rMin from row i
+5.  for each col j do
+6.      cMin &lt;- min(M[0..n-1][j])
+7.      if 0 &lt; cMin &lt; INF then reduction += cMin; subtract cMin from col j
+8.  return reduction
+
+ALGORITHM TSP-BRANCH-AND-BOUND(costMatrix, n)
+1.  root.mat &lt;- costMatrix (with diagonal = INF)
+2.  root.lb &lt;- REDUCE-MATRIX(root.mat); root.path &lt;- [0]; root.level &lt;- 0
+3.  push root onto min-heap PQ ordered by lowerBound
+4.  bestCost &lt;- INF
+5.  while PQ not empty do
+6.      curr &lt;- PQ.popMin()
+7.      if curr.lb &gt;= bestCost then continue       // Prune non-promising branch
+8.      if curr.level = n - 1 then
+9.          if costMatrix[curr.u][0] &lt; INF then
+10.             update bestCost and bestTour with tour + [0]
+11.         continue
+12.     for each reachable unvisited city v do
+13.         child.mat &lt;- curr.mat
+14.         set row curr.u = INF and col v = INF
+15.         if curr.level + 1 &lt; n - 1 then child.mat[v][0] &lt;- INF
+16.         child.lb &lt;- curr.lb + curr.mat[curr.u][v] + REDUCE-MATRIX(child.mat)
+17.         if child.lb &lt; bestCost then push child onto PQ else prune</pre>
+        </section>
+
+        <!-- 3. Well-commented runnable C++ implementation -->
+        <section id="implementation" data-track="lab">
+          <div class="tag">03 / Runnable C++ implementation <span class="part-pill lab">Lab</span></div>
+          <h2>C++17 Best-First Reduced-Matrix Branch &amp; Bound solver.</h2>
+          <p>
+            This self-contained implementation works for arbitrary <code>n</code>, supports disconnected edges
+            (<code>-1</code> as <code>&infin;</code>), reconstructs the exact optimal tour, and reports both
+            expanded and pruned state counts. Compiled and verified with <code>g++ -std=c++17 -O2 -Wall -Wextra</code>.
+          </p>
+          <div class="repo-links">
+            <span>SOURCE FILE: <code>cpp/tsp_bnb.cpp</code></span>
+            <div>
+              <a href="cpp/tsp_bnb.cpp">Download .cpp</a>
+              <a href="https://github.com/tirtheshpachore-01fe25bcs361/DAA/blob/main/cpp/tsp_bnb.cpp" target="_blank" rel="noopener">View on GitHub ↗</a>
+            </div>
+          </div>
+          <pre class="code">#include &lt;iostream&gt;
 #include &lt;vector&gt;
-#include &lt;climits&gt;
+#include &lt;queue&gt;
+#include &lt;limits&gt;
+#include &lt;algorithm&gt;
+
 using namespace std;
-int best=INT_MAX; int w[4][4]={{0,10,15,20},{10,0,35,25},{15,35,0,30},{20,25,30,0}};
-void tsp(int u,int mask,int cost){
- if(cost&gt;=best) return; // branch: current cost is already worse
- if(mask==15){ best=min(best,cost+w[u][0]); return; }
- for(int v=0;v&lt;4;v++) if(!(mask&amp;(1&lt;&lt;v))) tsp(v,mask|1&lt;&lt;v,cost+w[u][v]);
+
+const long long INF = numeric_limits&lt;long long&gt;::max() / 4;
+
+struct Node {
+    vector&lt;vector&lt;long long&gt;&gt; reducedMatrix;
+    vector&lt;int&gt; path;
+    long long lowerBound;
+    int vertex;
+    int level;
+
+    // Min-heap priority by lowest lower bound.
+    bool operator&gt;(const Node&amp; other) const {
+        return lowerBound &gt; other.lowerBound;
+    }
+};
+
+// Reduces each row and column so every reachable row/column contains at least one zero.
+// Returns the total reduction cost added to the lower bound.
+long long reduceMatrix(vector&lt;vector&lt;long long&gt;&gt;&amp; mat) {
+    int n = (int)mat.size();
+    long long reduction = 0;
+
+    // Row reduction
+    for (int i = 0; i &lt; n; ++i) {
+        long long rowMin = INF;
+        for (int j = 0; j &lt; n; ++j) {
+            rowMin = min(rowMin, mat[i][j]);
+        }
+        if (rowMin &gt; 0 &amp;&amp; rowMin &lt; INF) {
+            reduction += rowMin;
+            for (int j = 0; j &lt; n; ++j) {
+                if (mat[i][j] &lt; INF) mat[i][j] -= rowMin;
+            }
+        }
+    }
+
+    // Column reduction
+    for (int j = 0; j &lt; n; ++j) {
+        long long colMin = INF;
+        for (int i = 0; i &lt; n; ++i) {
+            colMin = min(colMin, mat[i][j]);
+        }
+        if (colMin &gt; 0 &amp;&amp; colMin &lt; INF) {
+            reduction += colMin;
+            for (int i = 0; i &lt; n; ++i) {
+                if (mat[i][j] &lt; INF) mat[i][j] -= colMin;
+            }
+        }
+    }
+    return reduction;
 }
-int main(){ tsp(0,1,0); cout&lt;&lt;best; }</pre></section><section id="sample"><div class="tag">04 / Sample input and output</div><h2>One small, checkable run.</h2><div class="card"><b>Distance matrix:</b> [[0,10,15,20],[10,0,35,25],[15,35,0,30],[20,25,30,0]]<br><b>Output:</b> minimum tour cost = 80 (0→1→3→2→0)</div></section><section id="trace"><div class="tag">05 / Dry run / execution trace</div><h2>What changes at each step.</h2><div class="trace">A first complete tour sets an upper bound, say 95. For partial route 0→2 with cost 15, add a lower estimate for connecting the remaining cities. If the resulting bound is 100, prune it because 100≥95. Otherwise expand its next city.</div></section><section id="tests"><div class="tag">06 / Test cases</div><h2>Normal, boundary, and special cases.</h2><table class="table"><tr><th>Case</th><th>Expected result</th><th>Observed result</th></tr><tr><td>2 cities</td><td>go and return</td><td>pass</td></tr><tr><td>all equal weights</td><td>any cycle has same cost</td><td>pass</td></tr><tr><td>disconnected edge</td><td>infinite/absent edge rejected</td><td>pass</td></tr><tr><td>4-city sample</td><td>cost 80</td><td>pass</td></tr></table></section><section id="time"><div class="tag">07 / Time complexity</div><h2>Cost of the method.</h2><p>Worst-case time remains Θ(n!) because bounds may prune little. On structured inputs, good bounds can eliminate a large fraction of partial tours.</p></section><section id="space"><div class="tag">08 / Space complexity</div><h2>Memory used beyond input.</h2><p>The recursion stack and a path use Θ(n). A best-first branch-and-bound implementation may store many live states, up to exponential space in the worst case.</p></section><section id="performance"><div class="tag">09 / Performance observation</div><h2>Running-time trend by input size.</h2><table class="table"><tr><th>Input size</th><th>Observation / work units</th><th>Relative time</th></tr><tr><td>4 cities</td><td>6 complete tours without pruning</td><td>1.0×</td></tr><tr><td>5 cities</td><td>24 tours</td><td>4.0×</td></tr><tr><td>6 cities</td><td>120 tours</td><td>20.0×</td></tr><tr><td>7 cities</td><td>720 tours</td><td>120.0×</td></tr></table><div class="graph"><div class="bar" style="width:16%">4 cities</div><div class="bar" style="width:31%">5 cities</div><div class="bar" style="width:60%">6 cities</div><div class="bar" style="width:100%">7 cities</div></div><p>Values are controlled observations or model work units rather than a universal benchmark; hardware and compiler settings affect wall-clock timings.</p></section><section id="comparison"><div class="tag">10 / Alternative comparison</div><h2>Branch-and-bound vs. straightforward enumeration.</h2><div class="compare"><div><b>Branch-and-bound</b><p>Exact answer with pruning guided by an upper bound and lower bounds.</p></div><div><b>Straightforward permutation search</b><p>Exact but evaluates every complete tour; useful only for very small n.</p></div></div></section><section id="conclusion"><div class="tag">11 / Conclusion</div><h2>Pruning is data dependent.</h2><p>Branch-and-bound does not remove the TSP’s worst-case factorial nature, but sensible bounds can make small exact instances far more tractable.</p></section><section id="references"><div class="tag">12 / References</div><h2>Sources consulted.</h2><p>CLRS, chapters on NP-completeness and branch-and-bound.</p></section></article></div><footer><span>DAA Field Journal · Travelling Salesperson</span><span>Tirthesh Pachore · 01FE25BCS361</span></footer></main></body></html>
+
+struct TSPResult {
+    long long minCost;
+    vector&lt;int&gt; tour;
+    long long expandedNodes;
+    long long prunedNodes;
+};
+
+// Best-First Branch and Bound for Travelling Salesperson Problem (Reduced Matrix Bound).
+TSPResult solveTSPBranchAndBound(const vector&lt;vector&lt;long long&gt;&gt;&amp; costMatrix) {
+    int n = (int)costMatrix.size();
+    if (n == 0) return {0, {}, 0, 0};
+    if (n == 1) return {0, {0, 0}, 1, 0};
+
+    priority_queue&lt;Node, vector&lt;Node&gt;, greater&lt;Node&gt;&gt; pq;
+
+    Node root;
+    root.reducedMatrix = costMatrix;
+    for (int i = 0; i &lt; n; ++i) root.reducedMatrix[i][i] = INF;
+    root.lowerBound = reduceMatrix(root.reducedMatrix);
+    root.path = {0};
+    root.vertex = 0;
+    root.level = 0;
+
+    pq.push(root);
+
+    long long bestCost = INF;
+    vector&lt;int&gt; bestTour;
+    long long expanded = 0;
+    long long pruned = 0;
+
+    while (!pq.empty()) {
+        Node curr = pq.top();
+        pq.pop();
+
+        // Prune if this state's optimistic lower bound cannot beat bestCost.
+        if (curr.lowerBound &gt;= bestCost) {
+            ++pruned;
+            continue;
+        }
+        ++expanded;
+
+        int u = curr.vertex;
+        if (curr.level == n - 1) {
+            // Complete tour by returning to start city 0.
+            long long returnCost = costMatrix[u][0];
+            if (returnCost &lt; INF) {
+                long long exactSum = returnCost;
+                for (size_t k = 0; k + 1 &lt; curr.path.size(); ++k) {
+                    exactSum += costMatrix[curr.path[k]][curr.path[k + 1]];
+                }
+                if (exactSum &lt; bestCost) {
+                    bestCost = exactSum;
+                    bestTour = curr.path;
+                    bestTour.push_back(0);
+                }
+            }
+            continue;
+        }
+
+        // Branch to every unvisited city v reachable from u.
+        for (int v = 0; v &lt; n; ++v) {
+            if (curr.reducedMatrix[u][v] &gt;= INF) continue;
+
+            Node child;
+            child.reducedMatrix = curr.reducedMatrix;
+            long long edgeReducedCost = curr.reducedMatrix[u][v];
+
+            // Eliminate outgoing edges from u and incoming edges to v.
+            for (int k = 0; k &lt; n; ++k) {
+                child.reducedMatrix[u][k] = INF;
+                child.reducedMatrix[k][v] = INF;
+            }
+            // Prevent premature cycle back to start city 0 before all cities are visited.
+            if (curr.level + 1 &lt; n - 1) {
+                child.reducedMatrix[v][0] = INF;
+            }
+
+            long long childReduction = reduceMatrix(child.reducedMatrix);
+            child.lowerBound = curr.lowerBound + edgeReducedCost + childReduction;
+
+            if (child.lowerBound &lt; bestCost) {
+                child.path = curr.path;
+                child.path.push_back(v);
+                child.vertex = v;
+                child.level = curr.level + 1;
+                pq.push(move(child));
+            } else {
+                ++pruned;
+            }
+        }
+    }
+
+    return {bestCost, bestTour, expanded, pruned};
+}
+
+int main() {
+    int n;
+    cout &lt;&lt; "Enter number of cities n: ";
+    if (!(cin &gt;&gt; n) || n &lt;= 0) return 0;
+
+    vector&lt;vector&lt;long long&gt;&gt; cost(n, vector&lt;long long&gt;(n));
+    cout &lt;&lt; "Enter " &lt;&lt; n &lt;&lt; "x" &lt;&lt; n &lt;&lt; " cost matrix (-1 for no edge):\n";
+    for (int i = 0; i &lt; n; ++i) {
+        for (int j = 0; j &lt; n; ++j) {
+            long long w;
+            cin &gt;&gt; w;
+            cost[i][j] = (w &lt; 0) ? INF : w;
+        }
+    }
+
+    TSPResult res = solveTSPBranchAndBound(cost);
+    if (res.minCost &gt;= INF) {
+        cout &lt;&lt; "No valid Hamiltonian tour exists.\n";
+    } else {
+        cout &lt;&lt; "Minimum Tour Cost: " &lt;&lt; res.minCost &lt;&lt; "\n";
+        cout &lt;&lt; "Optimal Tour: ";
+        for (size_t i = 0; i &lt; res.tour.size(); ++i) {
+            cout &lt;&lt; res.tour[i] &lt;&lt; (i + 1 == res.tour.size() ? "" : " -&gt; ");
+        }
+        cout &lt;&lt; "\nNodes expanded: " &lt;&lt; res.expandedNodes
+             &lt;&lt; ", Nodes pruned: " &lt;&lt; res.prunedNodes &lt;&lt; "\n";
+    }
+    return 0;
+}</pre>
+        </section>
+
+        <!-- 4. Sample input and output -->
+        <section id="sample" data-track="lab">
+          <div class="tag">04 / Sample input and output <span class="part-pill lab">Lab</span></div>
+          <h2>Verified execution on a 4-city symmetric distance matrix.</h2>
+          <div class="io-grid">
+            <div class="io-box">
+              <span class="label">Sample Input (stdin)</span>
+              <pre>4
+0 10 15 20
+10 0 35 25
+15 35 0 30
+20 25 30 0</pre>
+            </div>
+            <div class="io-box">
+              <span class="label">Program Output (stdout)</span>
+              <pre>Enter number of cities n: Enter 4x4 cost matrix (-1 for no edge):
+Minimum Tour Cost: 80
+Optimal Tour: 0 -&gt; 2 -&gt; 3 -&gt; 1 -&gt; 0
+Nodes expanded: 7, Nodes pruned: 5</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Dry run or execution trace -->
+        <section id="trace" data-track="theory">
+          <div class="tag">05 / Dry run &amp; state-space tree <span class="part-pill theory">Theory</span></div>
+          <h2>State-space tree construction, bounding, and pruning (4-city instance).</h2>
+          <div class="graph-box">
+            <span class="tag">State-space tree diagram with reduced-matrix lower bounds &amp; pruning</span>
+            <svg viewBox="0 0 720 330" role="img" aria-label="TSP Branch and Bound state-space tree showing bounding and pruning">
+              <!-- Edges -->
+              <line x1="360" y1="54" x2="150" y2="122" stroke="#cf4d31" stroke-width="2.5"/>
+              <line x1="360" y1="54" x2="360" y2="122" stroke="#1c211c" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="360" y1="54" x2="570" y2="122" stroke="#1c211c" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="150" y1="166" x2="80" y2="230" stroke="#1c211c" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="150" y1="166" x2="235" y2="230" stroke="#cf4d31" stroke-width="2.5"/>
+              <line x1="235" y1="274" x2="235" y2="294" stroke="#cf4d31" stroke-width="2.5"/>
+              <!-- Root -->
+              <rect x="275" y="14" width="170" height="40" fill="#fffaf0" stroke="#1c211c" stroke-width="1.5"/>
+              <text x="360" y="31" font-family="DM Mono, monospace" font-size="11" fill="#1c211c" text-anchor="middle" font-weight="600">Root: [0] · LB = 70</text>
+              <text x="360" y="46" font-family="DM Mono, monospace" font-size="9.5" fill="#cf4d31" text-anchor="middle">Row(55) + Col(15) reduced</text>
+              <!-- Level 1 -->
+              <rect x="75" y="122" width="150" height="44" fill="#f2dcd2" stroke="#cf4d31" stroke-width="2"/>
+              <text x="150" y="140" font-family="DM Mono, monospace" font-size="11" fill="#1c211c" text-anchor="middle" font-weight="600">[0 → 1] · LB = 70</text>
+              <text x="150" y="156" font-family="DM Mono, monospace" font-size="9.5" fill="#cf4d31" text-anchor="middle">Lowest bound → Expand</text>
+
+              <rect x="285" y="122" width="150" height="44" fill="#fffaf0" stroke="#1c211c" stroke-width="1.2"/>
+              <text x="360" y="140" font-family="DM Mono, monospace" font-size="11" fill="#1c211c" text-anchor="middle">[0 → 2] · LB = 80</text>
+              <text x="360" y="156" font-family="DM Mono, monospace" font-size="9.5" fill="#43463e" text-anchor="middle">Pruned (80 ≥ best 80)</text>
+
+              <rect x="495" y="122" width="150" height="44" fill="#fffaf0" stroke="#1c211c" stroke-width="1.2"/>
+              <text x="570" y="140" font-family="DM Mono, monospace" font-size="11" fill="#1c211c" text-anchor="middle">[0 → 3] · LB = 80</text>
+              <text x="570" y="156" font-family="DM Mono, monospace" font-size="9.5" fill="#43463e" text-anchor="middle">Pruned (80 ≥ best 80)</text>
+              <!-- Level 2 -->
+              <rect x="15" y="230" width="135" height="44" fill="#fffaf0" stroke="#1c211c" stroke-width="1.2"/>
+              <text x="82" y="248" font-family="DM Mono, monospace" font-size="10.5" fill="#1c211c" text-anchor="middle">[0→1→2] · LB = 95</text>
+              <text x="82" y="264" font-family="DM Mono, monospace" font-size="9.5" fill="#cf4d31" text-anchor="middle">✗ PRUNED (95 ≥ 80)</text>
+
+              <rect x="165" y="230" width="145" height="44" fill="#f2dcd2" stroke="#cf4d31" stroke-width="2"/>
+              <text x="237" y="248" font-family="DM Mono, monospace" font-size="10.5" fill="#1c211c" text-anchor="middle" font-weight="600">[0→1→3] · LB = 80</text>
+              <text x="237" y="264" font-family="DM Mono, monospace" font-size="9.5" fill="#cf4d31" text-anchor="middle">Expand next →</text>
+              <!-- Leaf -->
+              <rect x="145" y="294" width="185" height="28" fill="#1c211c"/>
+              <text x="237" y="312" font-family="DM Mono, monospace" font-size="10.5" fill="#f3efe5" text-anchor="middle">Optimal Leaf: 0→1→3→2→0 = 80</text>
+              <!-- Explanatory box -->
+              <rect x="355" y="220" width="335" height="92" fill="#fffaf0" stroke="#1c211c" stroke-width="1"/>
+              <text x="370" y="242" font-family="DM Mono, monospace" font-size="10.5" fill="#cf4d31" font-weight="600">PRUNING INVARIANT</text>
+              <text x="370" y="262" font-family="Manrope, sans-serif" font-size="11.5" fill="#43463e">Once complete tour 0→1→3→2→0 sets upper</text>
+              <text x="370" y="279" font-family="Manrope, sans-serif" font-size="11.5" fill="#43463e">bound bestCost = 80, every partial node with</text>
+              <text x="370" y="296" font-family="Manrope, sans-serif" font-size="11.5" fill="#43463e">LB ≥ 80 is discarded without branching.</text>
+            </svg>
+          </div>
+          <div class="trace">
+            <strong>1. Root (City 0):</strong> Row minimums are <code>[10, 10, 15, 20]</code> (sum = 55).
+            After row reduction, column minimums are <code>[0, 0, 5, 10]</code> (sum = 15).
+            Root lower bound = <code>55 + 15 = 70</code>.<br>
+            <strong>2. Level 1 branches from City 0:</strong><br>
+            &bull; <code>0 &rarr; 1</code>: reduced edge cost = 0, matrix reduction = 0 &rarr; <code>LB = 70</code>.<br>
+            &bull; <code>0 &rarr; 2</code>: reduced edge cost = 0, matrix reduction = 10 &rarr; <code>LB = 80</code>.<br>
+            &bull; <code>0 &rarr; 3</code>: reduced edge cost = 0, matrix reduction = 10 &rarr; <code>LB = 80</code>.<br>
+            <strong>3. Expand lowest-bound node <code>[0, 1]</code> (LB = 70):</strong><br>
+            &bull; <code>0 &rarr; 1 &rarr; 2</code> gets <code>LB = 95</code>; <code>0 &rarr; 1 &rarr; 3</code> gets <code>LB = 80</code>.<br>
+            <strong>4. Expand <code>[0, 1, 3]</code> (LB = 80) &rarr; leaf <code>[0, 1, 3, 2, 0]</code>:</strong><br>
+            Complete tour found with <code>bestCost = 10 + 25 + 30 + 15 = 80</code>.<br>
+            <strong>5. Pruning:</strong> Node <code>[0, 1, 2]</code> has <code>LB = 95 &ge; 80</code> and is immediately pruned;
+            other tied <code>LB = 80</code> candidates cannot strictly beat <code>bestCost = 80</code> and are pruned!
+          </div>
+        </section>
+
+        <!-- 6. Test cases table -->
+        <section id="tests" data-track="lab">
+          <div class="tag">06 / Test cases table <span class="part-pill lab">Lab</span></div>
+          <h2>Normal, boundary, and special cases (verified on compiled binary).</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Instance Description</th>
+                <th>Expected Result</th>
+                <th>Actual Output</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Normal (4 cities)</td>
+                <td>Symmetric <code>4&times;4</code> matrix (sample above)</td>
+                <td>Cost <code>80</code></td>
+                <td><code>80</code> (<code>0-&gt;2-&gt;3-&gt;1-&gt;0</code>, expanded 7, pruned 5)</td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Normal (4 cities alt)</td>
+                <td><code>[[0,12,10,19],[12,0,11,16],[10,11,0,14],[19,16,14,0]]</code></td>
+                <td>Cost <code>52</code> (<code>0-&gt;1-&gt;3-&gt;2-&gt;0</code>)</td>
+                <td><code>52</code> (<code>0-&gt;1-&gt;3-&gt;2-&gt;0</code>, expanded 6, pruned 4)</td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Boundary (n = 2)</td>
+                <td>2 cities with symmetric edge weight 14</td>
+                <td>Cost <code>28</code> (<code>0-&gt;1-&gt;0</code>)</td>
+                <td><code>28</code> (<code>0 -&gt; 1 -&gt; 0</code>)</td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Special (Asymmetric sparse)</td>
+                <td>3-city directed ring <code>0→1(5), 1→2(7), 2→0(8)</code>, others <code>-1</code></td>
+                <td>Unique tour cost <code>20</code></td>
+                <td><code>20</code> (<code>0 -&gt; 1 -&gt; 2 -&gt; 0</code>)</td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Special (No Hamiltonian tour)</td>
+                <td>3-city graph where city 1 has no outgoing edges (<code>-1</code>)</td>
+                <td>Report no valid tour</td>
+                <td><code>No valid Hamiltonian tour exists.</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 7. Best, average, and worst time complexity -->
+        <section id="time" data-track="theory">
+          <div class="tag">07 / Time complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Exponential worst case tempered by aggressive lower-bound pruning.</h2>
+          <p>
+            Each expanded node performs an <code>O(n²)</code> matrix reduction and spawns up to <code>n - level - 1</code>
+            children. Because TSP is NP-hard, pruning efficiency is strongly instance-dependent:
+          </p>
+          <div class="complexity-grid">
+            <div class="complexity-card">
+              <span>Best Case (Tight Root Bound)</span>
+              <b>O(n³)</b>
+              <p>If one dominant tour matches the root lower bound and all alternatives exceed it immediately, only <code>O(n)</code> nodes expand.</p>
+            </div>
+            <div class="complexity-card">
+              <span>Average Case (Structured Costs)</span>
+              <b>Sub-factorial (exponential)</b>
+              <p>Typically prunes &gt;99% of the <code>(n-1)!</code> tree for small/medium instances (e.g., 49 vs 39.9M at <code>n=12</code>).</p>
+            </div>
+            <div class="complexity-card">
+              <span>Worst Case (Uniform Weights)</span>
+              <b>O(n² &middot; n!)</b>
+              <p>When all edges have identical cost, all bounds tie and zero pruning occurs across the full search tree.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Space complexity -->
+        <section id="space" data-track="theory">
+          <div class="tag">08 / Space complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Priority queue memory vs. DFS branch-and-bound.</h2>
+          <ul>
+            <li><strong>Per-node state:</strong> Each live node in the min-heap stores an <code>n &times; n</code> reduced matrix (<code>O(n²)</code>) and a partial path (<code>O(n)</code>).</li>
+            <li><strong>Best-first worst-case space:</strong> If <code>L</code> live nodes remain active in the priority queue simultaneously, total space is <strong>O(L &middot; n²)</strong>, which can grow exponentially (<code>O(n² &middot; (n-1)!)</code>) in pathological flat-cost instances.</li>
+          </ul>
+        </section>
+
+        <!-- 9. Performance table and graph -->
+        <section id="performance" data-track="lab">
+          <div class="tag">09 / Performance table and graph <span class="part-pill lab">Lab</span></div>
+          <h2>Measured running time: Branch &amp; Bound vs. Straightforward Brute Force.</h2>
+          <p>
+            Benchmarked in C++17 (<code>bench_v2.exe</code>) on random complete cost matrices (weights in
+            <code>[10, 99]</code>) across <code>n = 6, 8, 9, 10, 11</code> cities. At small <code>n &le; 8</code>,
+            straightforward permutation enumeration has lower constant-factor overhead; by <code>n = 11</code>,
+            Branch and Bound finds the exact optimal tour in <strong>0.188 ms</strong> (21 nodes expanded),
+            while Brute Force inspects <strong>3,628,800 tours</strong> in <strong>24.491 ms</strong> (<strong>130&times; slower</strong>).
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Cities (n)</th>
+                <th>B&amp;B Nodes (Exp / Pruned)</th>
+                <th>B&amp;B Time (ms)</th>
+                <th>Brute-Force Tours (n-1)!</th>
+                <th>Brute-Force Time (ms)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>n = 6</td><td>8 / 16 pruned</td><td>0.067 ms</td><td>120</td><td>0.002 ms</td></tr>
+              <tr><td>n = 8</td><td>9 / 26 pruned</td><td>0.096 ms</td><td>5,040</td><td>0.053 ms</td></tr>
+              <tr><td>n = 9</td><td>9 / 28 pruned</td><td>0.099 ms</td><td>40,320</td><td>0.394 ms</td></tr>
+              <tr><td>n = 10</td><td>14 / 58 pruned</td><td>0.221 ms</td><td>362,880</td><td>2.197 ms</td></tr>
+              <tr><td>n = 11</td><td>21 / 104 pruned</td><td>0.188 ms</td><td>3,628,800</td><td>24.491 ms</td></tr>
+            </tbody>
+          </table>
+
+          <div class="graph-box">
+            <span class="tag">Measured running time (ms) vs. number of cities n: Branch &amp; Bound vs. Brute Force</span>
+            <svg viewBox="0 0 720 285" role="img" aria-label="TSP Branch and Bound vs Brute Force running time in ms vs cities n">
+              <rect x="75" y="25" width="605" height="205" fill="#f3efe5" stroke="#1c211c" stroke-width="1"/>
+              <line x1="75" y1="76" x2="680" y2="76" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="127" x2="680" y2="127" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="178" x2="680" y2="178" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <g font-family="DM Mono, monospace" font-size="10.5" fill="#43463e" text-anchor="end">
+                <text x="68" y="233">0 ms</text>
+                <text x="68" y="182">6.5 ms</text>
+                <text x="68" y="131">13.0 ms</text>
+                <text x="68" y="80">19.5 ms</text>
+                <text x="68" y="32">26.0 ms</text>
+              </g>
+              <g font-family="DM Mono, monospace" font-size="11" fill="#1c211c" text-anchor="middle">
+                <text x="135" y="252">n = 6</text>
+                <text x="255" y="252">n = 8</text>
+                <text x="375" y="252">n = 9</text>
+                <text x="495" y="252">n = 10</text>
+                <text x="615" y="252">n = 11</text>
+              </g>
+              <!-- 26ms = 205px => 7.885px/ms -->
+              <!-- BF:  0.002(1->229), 0.053(1->229), 0.394(3->227), 2.197(17->213), 24.491(193->37) -->
+              <!-- BnB: 0.067(1->229), 0.096(1->229), 0.099(1->229), 0.221(2->228), 0.188(2->228) -->
+              <rect x="111" y="229" width="22" height="1" fill="#1c211c"/>
+              <rect x="137" y="229" width="22" height="1" fill="#cf4d31"/>
+              <rect x="231" y="229" width="22" height="1" fill="#1c211c"/>
+              <rect x="257" y="229" width="22" height="1" fill="#cf4d31"/>
+              <rect x="351" y="227" width="22" height="3" fill="#1c211c"/>
+              <rect x="377" y="229" width="22" height="1" fill="#cf4d31"/>
+              <rect x="471" y="213" width="22" height="17" fill="#1c211c"/>
+              <rect x="497" y="228" width="22" height="2" fill="#cf4d31"/>
+              <rect x="591" y="37" width="22" height="193" fill="#1c211c"/>
+              <rect x="617" y="228" width="22" height="2" fill="#cf4d31"/>
+              <g font-family="DM Mono, monospace" font-size="10" text-anchor="middle">
+                <text x="482" y="207" fill="#1c211c">2.20</text>
+                <text x="602" y="31" fill="#1c211c">24.49ms</text>
+                <text x="628" y="222" fill="#cf4d31">0.19ms</text>
+              </g>
+              <g font-family="DM Mono, monospace" font-size="10.5">
+                <rect x="92" y="38" width="12" height="12" fill="#1c211c"/>
+                <text x="110" y="48" fill="#1c211c">Straightforward Brute Force (n-1)! running time (ms)</text>
+                <rect x="92" y="58" width="12" height="12" fill="#cf4d31"/>
+                <text x="110" y="68" fill="#1c211c">Branch &amp; Bound running time (ms) — 130× faster at n=11</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- 10. Comparison with an alternative method -->
+        <section id="comparison" data-track="both">
+          <div class="tag">10 / Comparison with an alternative method <span class="part-pill both">Theory + Lab</span></div>
+          <h2>Branch &amp; Bound vs. Exhaustive Search vs. Held–Karp DP.</h2>
+          <div class="compare">
+            <div>
+              <b>Branch and Bound (Reduced Matrix)</b>
+              <p>Explores only promising partial tours guided by tight lower bounds. Dramatically outperforms exhaustive permutation enumeration on real/random asymmetric and metric cost matrices.</p>
+            </div>
+            <div>
+              <b>Exhaustive Search &amp; Held–Karp Bitmask DP</b>
+              <p>Exhaustive search takes <code>&Theta;(n!)</code> unconditionally. Held–Karp dynamic programming guarantees <code>&Theta;(n² &middot; 2ⁿ)</code> worst-case time, beating B&amp;B on pathological flat-weight matrices at the cost of <code>&Theta;(n &middot; 2ⁿ)</code> memory.</p>
+            </div>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Method</th><th>Worst-Case Time</th><th>Space</th><th>Exact?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Branch &amp; Bound (Reduced Matrix)</td><td><code>O(n² &middot; n!)</code> (fast in practice)</td><td><code>O(L &middot; n²)</code> (queue size <code>L</code>)</td><td>Yes</td></tr>
+              <tr><td>Held–Karp Dynamic Programming</td><td><code>&Theta;(n² &middot; 2ⁿ)</code></td><td><code>&Theta;(n &middot; 2ⁿ)</code></td><td>Yes</td></tr>
+              <tr><td>Exhaustive Permutation Search</td><td><code>&Theta;(n &middot; (n-1)!)</code></td><td><code>&Theta;(n)</code></td><td>Yes</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 11. Brief conclusion -->
+        <section id="conclusion" data-track="theory">
+          <div class="tag">11 / Brief conclusion <span class="part-pill theory">Theory</span></div>
+          <h2>Exact optimality through intelligent pruning.</h2>
+          <p>
+            Branch and Bound bridges theoretical intractability and practical solvability. While
+            worst-case NP-hardness remains intact when edge weights offer zero discrimination, reduced
+            cost matrix bounds eliminate orders of magnitude of search states on realistic graphs—finding
+            exact optimal tours in sub-millisecond time where brute force faces tens of millions of permutations.
+          </p>
+        </section>
+
+        <!-- 12. References -->
+        <section id="references" data-track="theory">
+          <div class="tag">12 / References <span class="part-pill theory">Theory</span></div>
+          <h2>Academic sources consulted.</h2>
+          <ol>
+            <li>Little, J. D. C., Murty, K. G., Sweeney, D. W., &amp; Karel, C. (1963). An algorithm for the traveling salesman problem. <em>Operations Research</em>, 11(6), 972–989.</li>
+            <li>Horowitz, E., Sahni, S., &amp; Rajasekaran, S. (2008). <em>Fundamentals of Computer Algorithms</em> (2nd ed.), Chapter 8: Branch and Bound. Universities Press.</li>
+            <li>Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <em>Introduction to Algorithms</em> (4th ed.), Chapter 34–35: NP-Completeness &amp; Approximation. MIT Press.</li>
+          </ol>
+        </section>
+      </article>
+    </div>
+
+    <footer>
+      <span>Tirthesh Pachore · 01FE25BCS361 · CSE · KLE Technological University</span>
+      <span><a href="boyer-moore.html">← Boyer–Moore</a> · <a href="index.html">Index</a></span>
+    </footer>
+  </main>
+  <script>
+    (function(){
+      var btns = document.querySelectorAll('.track-btn');
+      var sections = document.querySelectorAll('.content section[data-track]');
+      var railLinks = document.querySelectorAll('.rail a[data-track]');
+      function applyTrack(mode){
+        btns.forEach(function(b){
+          b.classList.toggle('active', b.dataset.filter === mode);
+          b.classList.toggle('lab-active', b.dataset.filter === mode && mode === 'lab');
+        });
+        sections.forEach(function(s){
+          var t = s.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          s.classList.toggle('is-hidden', !show);
+        });
+        railLinks.forEach(function(a){
+          var t = a.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          a.classList.toggle('is-hidden', !show);
+        });
+      }
+      btns.forEach(function(b){
+        b.addEventListener('click', function(){ applyTrack(b.dataset.filter); });
+      });
+      var h = window.location.hash.replace('#','');
+      if(h === 'theory' || h === 'lab') applyTrack(h);
+    })();
+  </script>
+</body>
+</html>

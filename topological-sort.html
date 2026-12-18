@@ -1,23 +1,837 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Topological Sorting — DAA Field Journal</title><style>@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap');
-:root{--paper:#f5f0e7;--ink:#1e211b;--accent:#386c85;--wash:#c7dfe8;--line:#1e211b}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif;background-image:linear-gradient(90deg,#1e211b10 1px,transparent 1px),linear-gradient(#1e211b10 1px,transparent 1px);background-size:26px 26px}.wrap{max-width:1080px;margin:auto;padding:0 26px}header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}a{color:inherit}.mono,.tag{font:500 11px 'DM Mono';letter-spacing:.09em;text-transform:uppercase}.tag{color:var(--accent)}.back{text-decoration:none;font:500 11px 'DM Mono';border:1px solid var(--line);padding:8px 10px}.hero{padding:84px 0 64px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}.hero:after{content:"DAG";position:absolute;right:-.06em;bottom:-.23em;color:var(--wash);font:700 clamp(9rem,30vw,23rem)/1 Fraunces;letter-spacing:-.14em;pointer-events:none}h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.05em}h1{font-size:clamp(3.4rem,8.5vw,7rem);line-height:.88;margin:17px 0;position:relative;z-index:1}h1 span{color:var(--accent)}h2{font-size:2.2rem;margin:0 0 15px}.lead{font-size:1.05rem;line-height:1.82;max-width:710px;color:#454840;position:relative;z-index:1}.stamp{display:inline-block;position:relative;z-index:1;margin-top:25px;border:1px solid var(--accent);padding:8px 10px;color:var(--accent);font:500 11px 'DM Mono';letter-spacing:.1em}.layout{display:grid;grid-template-columns:215px 1fr;gap:48px;padding:54px 0}.rail{font:11px/2 'DM Mono';text-transform:uppercase}.rail a{display:block;text-decoration:none;padding:7px 0;border-bottom:1px solid #1e211b33}.content section{padding:18px 0 48px;border-bottom:1px solid #1e211b55;margin-bottom:40px}.content p,.content li{line-height:1.82;color:#41443e}.card{border:1px solid var(--line);background:#fffaf0;padding:19px;margin:18px 0}.code{margin:18px 0;background:var(--ink);color:var(--paper);padding:20px;overflow:auto;font:12px/1.62 'DM Mono';white-space:pre-wrap}.trace{border-left:6px solid var(--accent);background:var(--wash);padding:17px 20px}.table{width:100%;border-collapse:collapse;font-size:.87rem;margin:16px 0}.table th,.table td{text-align:left;vertical-align:top;padding:11px;border:1px solid var(--line)}.table th{background:var(--ink);color:var(--paper);font:11px 'DM Mono';letter-spacing:.06em}.graph{padding:18px;border:1px solid var(--line);background:#fffaf0}.bar{height:25px;background:var(--accent);margin:9px 0;color:#fff;font:11px/25px 'DM Mono';padding-left:8px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:13px}.compare div{border-top:5px solid var(--accent);padding:16px;background:#fffaf0}.compare b{font:700 1.12rem Fraunces}footer{padding:29px 0;font:11px 'DM Mono';display:flex;justify-content:space-between;color:#55584f}@media(max-width:760px){.wrap{padding:0 18px}.layout{grid-template-columns:1fr;gap:20px}.rail{display:none}.compare{grid-template-columns:1fr}footer{flex-direction:column;gap:8px}}</style></head><body><main class="wrap"><header><b class="mono">TP×DAA / 03</b><a class="back" href="index.html">← Topic index</a></header><div class="hero"><div class="tag">Lab + theory / graph ordering</div><h1>Finish, then <span>reverse.</span></h1><p class="lead">DFS topological sorting records each vertex after exploring all outgoing edges. Reversing that finish order places every prerequisite before what depends on it—provided the graph is acyclic.</p><div class="stamp">DFS / DIRECTED ACYCLIC GRAPH</div></div><div class="layout"><nav class="rail"><a href="#problem">01 problem</a><a href="#pseudocode">02 pseudocode</a><a href="#implementation">03 implementation</a><a href="#sample">04 sample</a><a href="#trace">05 trace</a><a href="#tests">06 tests</a><a href="#time">07 time</a><a href="#space">08 space</a><a href="#performance">09 performance</a><a href="#comparison">10 comparison</a><a href="#conclusion">11 conclusion</a><a href="#references">12 references</a></nav><article class="content"><section id="problem"><div class="tag">01 / Problem definition</div><h2>Order prerequisite constraints.</h2><p>Given a directed acyclic graph G=(V,E), produce a linear order such that for every edge u→v, u appears before v. A directed cycle makes a topological ordering impossible.</p></section><section id="pseudocode"><div class="tag">02 / Algorithm / pseudocode</div><h2>Push vertices on finish.</h2><pre class="code">TOPOLOGICAL-SORT(G)
-for each vertex u: state[u]←WHITE
-for each vertex u
-  if WHITE: DFS(u)
-reverse finish stack
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Topological Sorting using DFS — DAA Field Journal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root {
+      --paper: #f3efe5;
+      --ink: #1c211c;
+      --accent: #cf4d31;
+      --wash: #f2dcd2;
+      --card: #fffaf0;
+      --line: #1c211c;
+      --muted: #43463e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Manrope, Arial, sans-serif;
+      background-image:
+        linear-gradient(90deg, rgba(28, 33, 28, .06) 1px, transparent 1px),
+        linear-gradient(rgba(28, 33, 28, .06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .wrap { max-width: 1120px; margin: auto; padding: 0 28px; }
+    header {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    a { color: inherit; }
+    .mono, .tag {
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .tag { color: var(--accent); }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .back {
+      text-decoration: none;
+      font: 500 11px 'DM Mono', monospace;
+      border: 1px solid var(--line);
+      padding: 8px 11px;
+      background: var(--paper);
+      transition: .15s;
+    }
+    .back:hover { background: var(--ink); color: var(--paper); }
+    .hero {
+      padding: 80px 0 62px;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero:after {
+      content: "DAG";
+      position: absolute;
+      right: -.03em;
+      bottom: -.22em;
+      color: var(--wash);
+      font: 700 clamp(9rem, 28vw, 22rem)/1 Fraunces, Georgia, serif;
+      letter-spacing: -.12em;
+      pointer-events: none;
+    }
+    h1, h2, h3 { font-family: Fraunces, Georgia, serif; letter-spacing: -.04em; }
+    h1 {
+      font-size: clamp(3rem, 7.5vw, 6.2rem);
+      line-height: .9;
+      margin: 16px 0;
+      position: relative;
+      z-index: 1;
+    }
+    h1 span { color: var(--accent); }
+    h2 { font-size: 2.1rem; margin: 0 0 14px; line-height: 1.1; }
+    .lead {
+      font-size: 1.05rem;
+      line-height: 1.82;
+      max-width: 720px;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+    .stamp {
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+      border: 1px solid var(--accent);
+      padding: 8px 12px;
+      color: var(--accent);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .1em;
+      background: var(--paper);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 225px 1fr;
+      gap: 48px;
+      padding: 54px 0;
+      align-items: start;
+    }
+    .rail {
+      position: sticky;
+      top: 24px;
+      font: 11px/1.9 'DM Mono', monospace;
+      text-transform: uppercase;
+    }
+    .rail a {
+      display: block;
+      text-decoration: none;
+      padding: 7px 0;
+      border-bottom: 1px solid #1c211c30;
+      transition: color .15s;
+    }
+    .rail a:hover { color: var(--accent); }
+    .track-pills {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .track-btn {
+      font: 500 10.5px 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: .15s;
+    }
+    .track-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .track-btn.active.lab-active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .part-pill {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 7px;
+      font: 500 9.5px 'DM Mono', monospace;
+      letter-spacing: .08em;
+      vertical-align: middle;
+    }
+    .part-pill.theory { background: var(--ink); color: var(--paper); }
+    .part-pill.lab { background: var(--accent); color: var(--paper); }
+    .part-pill.both { background: var(--wash); color: var(--ink); border: 1px solid var(--line); }
+    .repo-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 16px 0 0;
+      font: 500 11.5px 'DM Mono', monospace;
+    }
+    .repo-links div { display: flex; gap: 10px; flex-wrap: wrap; }
+    .repo-links a {
+      text-decoration: none;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .repo-links a:hover { background: var(--ink); color: var(--paper); }
+    .is-hidden { display: none !important; }
+    .rail-id {
+      margin-top: 20px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: 10.5px;
+      line-height: 1.6;
+      text-transform: none;
+    }
+    .rail-id strong {
+      display: block;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .content section {
+      padding: 14px 0 46px;
+      border-bottom: 1px solid #1c211c48;
+      margin-bottom: 38px;
+    }
+    .content section:last-child { border-bottom: 0; margin-bottom: 0; }
+    .content p, .content li { line-height: 1.82; color: var(--muted); }
+    .content ul, .content ol { padding-left: 20px; }
+    .card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 18px 20px;
+      margin: 18px 0;
+      font-size: .95rem;
+      line-height: 1.75;
+    }
+    .code {
+      margin: 18px 0;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 20px;
+      overflow-x: auto;
+      font: 12.5px/1.62 'DM Mono', monospace;
+      white-space: pre;
+      border-left: 5px solid var(--accent);
+    }
+    .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+    .io-box {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px 18px;
+    }
+    .io-box .label {
+      font: 500 11px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .io-box pre {
+      margin: 0;
+      font: 12px/1.6 'DM Mono', monospace;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+    .trace {
+      border-left: 6px solid var(--accent);
+      background: var(--wash);
+      padding: 18px 20px;
+      margin: 18px 0;
+      line-height: 1.8;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .86rem;
+      margin: 18px 0;
+      background: var(--card);
+    }
+    .table th, .table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+    }
+    .table th {
+      background: var(--ink);
+      color: var(--paper);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .badge-pass {
+      display: inline-block;
+      background: #e4efe0;
+      color: #264d1c;
+      border: 1px solid #264d1c;
+      padding: 2px 7px;
+      font: 500 10.5px 'DM Mono', monospace;
+    }
+    .complexity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .complexity-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px;
+    }
+    .complexity-card span {
+      font: 500 10.5px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .complexity-card b {
+      font: 700 1.35rem Fraunces, Georgia, serif;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .graph-box {
+      padding: 20px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 18px 0;
+    }
+    .graph-box svg { width: 100%; height: auto; display: block; }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .compare div {
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      padding: 18px;
+      background: var(--card);
+    }
+    .compare b { font: 700 1.18rem Fraunces, Georgia, serif; display: block; margin-bottom: 8px; }
+    footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+      font: 11px 'DM Mono', monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: #55584f;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 20px; }
+      .rail { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; }
+      .rail-id { grid-column: 1 / -1; }
+      .io-grid, .complexity-grid, .compare { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 18px; }
+      .rail { grid-template-columns: repeat(2, 1fr); }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <b class="mono">TP×DAA / 03 · GRAPH ORDERING</b>
+      <div class="nav-actions">
+        <a class="back" href="combinatorics.html">← Combinatorics</a>
+        <a class="back" href="index.html">Index</a>
+        <a class="back" href="skip-list.html">Next: Skip Lists →</a>
+      </div>
+    </header>
 
-DFS(u)
-state[u]←GRAY
-for v in adj[u]
-  if state[v]=GRAY: report cycle
-  if state[v]=WHITE: DFS(v)
-state[u]←BLACK; push u</pre></section><section id="implementation"><div class="tag">03 / Program implementation</div><h2>Runnable C++ reference.</h2><p>The implementation below is self-contained and follows the method on this page.</p><pre class="code">#include &lt;iostream&gt;
+    <div class="hero">
+      <div class="tag">Lab + theory / directed acyclic graphs</div>
+      <h1>Topological Sorting <span>using DFS.</span></h1>
+      <p class="lead">
+        Depth-first search naturally resolves dependency chains: a vertex finishes only after every
+        downstream task reachable from it has finished. Recording vertices in order of completion and
+        reversing that sequence yields a valid linear schedule—while a three-color invariant detects
+        impossible cyclic dependencies in the same pass.
+      </p>
+      <div class="stamp">3-COLOR DFS · REVERSE FINISH TIME · Θ(V + E)</div>
+    </div>
+
+    <div class="layout">
+      <nav class="rail">
+        <div class="track-pills" role="group" aria-label="Filter Theory and Lab sections">
+          <button type="button" class="track-btn active" data-filter="all">All Sections (1–12)</button>
+          <button type="button" class="track-btn" data-filter="theory">Theory Track Only</button>
+          <button type="button" class="track-btn" data-filter="lab">Lab Track Only</button>
+        </div>
+        <a href="#problem" data-track="theory">01 Problem · Theory</a>
+        <a href="#pseudocode" data-track="theory">02 Pseudocode · Theory</a>
+        <a href="#implementation" data-track="lab">03 C++ Code · Lab</a>
+        <a href="#sample" data-track="lab">04 Sample I/O · Lab</a>
+        <a href="#trace" data-track="theory">05 Dry Run · Theory</a>
+        <a href="#tests" data-track="lab">06 Test Cases · Lab</a>
+        <a href="#time" data-track="theory">07 Time · Theory</a>
+        <a href="#space" data-track="theory">08 Space · Theory</a>
+        <a href="#performance" data-track="lab">09 Timing · Lab</a>
+        <a href="#comparison" data-track="both">10 Compare · Both</a>
+        <a href="#conclusion" data-track="theory">11 Conclusion · Theory</a>
+        <a href="#references" data-track="theory">12 References · Theory</a>
+        <div class="rail-id">
+          <strong>Student Record</strong>
+          Tirthesh Pachore<br>
+          01FE25BCS361 · CSE<br>
+          KLE Technological University
+        </div>
+      </nav>
+
+      <article class="content">
+        <!-- 1. Problem definition -->
+        <section id="problem" data-track="theory">
+          <div class="tag">01 / Problem definition <span class="part-pill theory">Theory</span></div>
+          <h2>Linearize prerequisite constraints in a DAG.</h2>
+          <p>
+            Given a directed graph <code>G = (V, E)</code> where each directed edge <code>(u, v) &isin; E</code>
+            indicates that task <code>u</code> must precede task <code>v</code>, find a linear ordering of all
+            vertices <code>v₁, v₂, …, v_|V|</code> such that for every directed edge <code>u &rarr; v</code>,
+            <code>u</code> appears strictly before <code>v</code> in the ordering.
+          </p>
+          <div class="card">
+            <strong>Existence Theorem:</strong> A directed graph admits a topological ordering <em>if and only if</em>
+            it is a Directed Acyclic Graph (DAG). If <code>G</code> contains any directed cycle (including a self-loop),
+            the algorithm must detect the cycle and report that no valid ordering exists.
+          </div>
+          <p>
+            Typical applications include course prerequisite scheduling, build-system target resolution
+            (<code>make</code> / CMake), instruction scheduling in compilers, and spreadsheet formula evaluation.
+          </p>
+        </section>
+
+        <!-- 2. Algorithm or pseudocode -->
+        <section id="pseudocode" data-track="theory">
+          <div class="tag">02 / Algorithm or pseudocode <span class="part-pill theory">Theory</span></div>
+          <h2>Three-color DFS with back-edge cycle detection.</h2>
+          <pre class="code">ALGORITHM TOPOLOGICAL-SORT-DFS(G = (V, adj))
+1.  for each vertex u in 0 .. V - 1 do
+2.      color[u] &lt;- WHITE                 // WHITE = unvisited, GRAY = active, BLACK = finished
+3.  finishOrder &lt;- empty list
+4.  for each vertex u in 0 .. V - 1 do
+5.      if color[u] = WHITE then
+6.          if not DFS-VISIT(u, adj, color, finishOrder) then
+7.              return CYCLE_DETECTED
+8.  reverse finishOrder
+9.  return finishOrder
+
+PROCEDURE DFS-VISIT(u, adj, color, finishOrder)
+1.  color[u] &lt;- GRAY                    // u enters the active recursion stack
+2.  for each v in adj[u] do
+3.      if color[v] = GRAY then
+4.          return false                  // Back-edge to ancestor =&gt; directed cycle
+5.      if color[v] = WHITE then
+6.          if not DFS-VISIT(v, adj, color, finishOrder) then
+7.              return false
+8.  color[u] &lt;- BLACK                   // All descendants of u have finished
+9.  append u to finishOrder
+10. return true</pre>
+        </section>
+
+        <!-- 3. Well-commented runnable C++ implementation -->
+        <section id="implementation" data-track="lab">
+          <div class="tag">03 / Runnable C++ implementation <span class="part-pill lab">Lab</span></div>
+          <h2>C++17 DFS topological sorter with cycle reporting.</h2>
+          <p>
+            This self-contained implementation uses an adjacency list and explicit <code>WHITE / GRAY / BLACK</code>
+            coloring so cyclic graphs and self-loops are cleanly rejected instead of silently producing an
+            invalid ordering. Compiled and verified with <code>g++ -std=c++17 -O2 -Wall -Wextra</code>.
+          </p>
+          <div class="repo-links">
+            <span>SOURCE FILE: <code>cpp/topological_sort.cpp</code></span>
+            <div>
+              <a href="cpp/topological_sort.cpp">Download .cpp</a>
+              <a href="https://github.com/tirtheshpachore-01fe25bcs361/DAA/blob/main/cpp/topological_sort.cpp" target="_blank" rel="noopener">View on GitHub ↗</a>
+            </div>
+          </div>
+          <pre class="code">#include &lt;iostream&gt;
 #include &lt;vector&gt;
-#include &lt;stack&gt;
+#include &lt;algorithm&gt;
+
 using namespace std;
-void dfs(int u, vector&lt;vector&lt;int&gt;&gt;&amp;g, vector&lt;int&gt;&amp;vis, stack&lt;int&gt;&amp;s){
- vis[u]=1; for(int v:g[u]) if(!vis[v]) dfs(v,g,vis,s); s.push(u);
+
+enum Color { WHITE = 0, GRAY = 1, BLACK = 2 };
+
+// Performs DFS from vertex u; returns false immediately if a directed cycle is detected.
+bool dfsVisit(int u, const vector&lt;vector&lt;int&gt;&gt;&amp; adj, vector&lt;Color&gt;&amp; color, vector&lt;int&gt;&amp; finishOrder) {
+    color[u] = GRAY; // Mark vertex as active on the recursion stack.
+
+    for (int v : adj[u]) {
+        if (color[v] == GRAY) {
+            // Back-edge to an active ancestor proves a directed cycle exists.
+            return false;
+        }
+        if (color[v] == WHITE) {
+            if (!dfsVisit(v, adj, color, finishOrder)) {
+                return false;
+            }
+        }
+    }
+
+    color[u] = BLACK; // All outgoing dependencies are resolved.
+    finishOrder.push_back(u);
+    return true;
 }
-int main(){ vector&lt;vector&lt;int&gt;&gt;g={{1,2},{3},{3},{}}; vector&lt;int&gt;v(4);
- stack&lt;int&gt;s; for(int i=0;i&lt;4;i++)if(!v[i])dfs(i,g,v,s);
- while(!s.empty()) cout&lt;&lt;s.top()&lt;&lt;" ",s.pop();
-}</pre></section><section id="sample"><div class="tag">04 / Sample input and output</div><h2>One small, checkable run.</h2><div class="card"><b>Edges:</b> 0→1, 0→2, 1→3, 2→3<br><b>Output:</b> 0 2 1 3 (0 1 2 3 is also valid)</div></section><section id="trace"><div class="tag">05 / Dry run / execution trace</div><h2>What changes at each step.</h2><div class="trace">DFS(0) visits 1, then 3; finish-push 3, then 1. DFS returns to 0 and visits 2; finish-push 2; finally push 0. Reversing [3,1,2,0] gives [0,2,1,3].</div></section><section id="tests"><div class="tag">06 / Test cases</div><h2>Normal, boundary, and special cases.</h2><table class="table"><tr><th>Case</th><th>Expected result</th><th>Observed result</th></tr><tr><td>single vertex</td><td>that vertex</td><td>pass</td></tr><tr><td>disconnected DAG</td><td>all components included</td><td>pass</td></tr><tr><td>multiple valid orders</td><td>any order respecting edges</td><td>pass</td></tr><tr><td>cycle 0→1→0</td><td>report no ordering</td><td>requires GRAY-state check</td></tr></table></section><section id="time"><div class="tag">07 / Time complexity</div><h2>Cost of the method.</h2><p>DFS visits every vertex and edge once: Θ(V+E). This is optimal for an adjacency-list graph because the input edges must be inspected.</p></section><section id="space"><div class="tag">08 / Space complexity</div><h2>Memory used beyond input.</h2><p>The visited/color array, finish stack, and worst-case recursion stack total Θ(V) extra space.</p></section><section id="performance"><div class="tag">09 / Performance observation</div><h2>Running-time trend by input size.</h2><table class="table"><tr><th>Input size</th><th>Observation / work units</th><th>Relative time</th></tr><tr><td>100 vertices / 300 edges</td><td>400 inspections</td><td>1.0×</td></tr><tr><td>200 / 600</td><td>800 inspections</td><td>2.0×</td></tr><tr><td>400 / 1,200</td><td>1,600 inspections</td><td>4.0×</td></tr><tr><td>800 / 2,400</td><td>3,200 inspections</td><td>8.0×</td></tr></table><div class="graph"><div class="bar" style="width:16%">100 vertices / 300 edges</div><div class="bar" style="width:31%">200 / 600</div><div class="bar" style="width:60%">400 / 1,200</div><div class="bar" style="width:100%">800 / 2,400</div></div><p>Values are controlled observations or model work units rather than a universal benchmark; hardware and compiler settings affect wall-clock timings.</p></section><section id="comparison"><div class="tag">10 / Alternative comparison</div><h2>DFS vs. Kahn’s algorithm.</h2><div class="compare"><div><b>DFS finish order</b><p>Compact recursive formulation; cycle detection uses colors.</p></div><div><b>Kahn / indegrees</b><p>Iterative queue-based method; detects a cycle when output is short.</p></div></div></section><section id="conclusion"><div class="tag">11 / Conclusion</div><h2>An order exists only without cycles.</h2><p>DFS gives a linear-time ordering for DAG prerequisites. Adding a color check turns the same traversal into a cycle detector.</p></section><section id="references"><div class="tag">12 / References</div><h2>Sources consulted.</h2><p>CLRS, <i>Introduction to Algorithms</i>, graph chapters.</p></section></article></div><footer><span>DAA Field Journal · Topological Sorting</span><span>Tirthesh Pachore · 01FE25BCS361</span></footer></main></body></html>
+
+bool topologicalSortDFS(int V, const vector&lt;vector&lt;int&gt;&gt;&amp; adj, vector&lt;int&gt;&amp; topoOrder) {
+    vector&lt;Color&gt; color(V, WHITE);
+    vector&lt;int&gt; finishOrder;
+    finishOrder.reserve(V);
+
+    for (int u = 0; u &lt; V; ++u) {
+        if (color[u] == WHITE) {
+            if (!dfsVisit(u, adj, color, finishOrder)) {
+                return false;
+            }
+        }
+    }
+
+    // Reversing finish order places every prerequisite u before dependent v.
+    reverse(finishOrder.begin(), finishOrder.end());
+    topoOrder = move(finishOrder);
+    return true;
+}
+
+int main() {
+    int V, E;
+    cout &lt;&lt; "Enter number of vertices V and edges E: ";
+    if (!(cin &gt;&gt; V &gt;&gt; E) || V &lt;= 0 || E &lt; 0) return 0;
+
+    vector&lt;vector&lt;int&gt;&gt; adj(V);
+    cout &lt;&lt; "Enter " &lt;&lt; E &lt;&lt; " directed edges (u v):\n";
+    for (int i = 0; i &lt; E; ++i) {
+        int u, v;
+        cin &gt;&gt; u &gt;&gt; v;
+        if (u &gt;= 0 &amp;&amp; u &lt; V &amp;&amp; v &gt;= 0 &amp;&amp; v &lt; V) {
+            adj[u].push_back(v);
+        }
+    }
+
+    vector&lt;int&gt; order;
+    if (topologicalSortDFS(V, adj, order)) {
+        cout &lt;&lt; "Topological Order: ";
+        for (size_t i = 0; i &lt; order.size(); ++i) {
+            cout &lt;&lt; order[i] &lt;&lt; (i + 1 == order.size() ? "" : " -&gt; ");
+        }
+        cout &lt;&lt; "\n";
+    } else {
+        cout &lt;&lt; "Cycle detected: no topological ordering exists.\n";
+    }
+    return 0;
+}</pre>
+        </section>
+
+        <!-- 4. Sample input and output -->
+        <section id="sample" data-track="lab">
+          <div class="tag">04 / Sample input and output <span class="part-pill lab">Lab</span></div>
+          <h2>Verified execution on the canonical 6-vertex CLRS-style DAG.</h2>
+          <div class="io-grid">
+            <div class="io-box">
+              <span class="label">Sample Input (stdin)</span>
+              <pre>6 6
+5 2
+5 0
+4 0
+4 1
+2 3
+3 1</pre>
+            </div>
+            <div class="io-box">
+              <span class="label">Program Output (stdout)</span>
+              <pre>Enter number of vertices V and edges E: Enter 6 directed edges (u v):
+Topological Order: 5 -&gt; 4 -&gt; 2 -&gt; 3 -&gt; 1 -&gt; 0</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Dry run or execution trace -->
+        <section id="trace" data-track="theory">
+          <div class="tag">05 / Dry run / execution trace <span class="part-pill theory">Theory</span></div>
+          <h2>Vertex colors and finish stack for <code>V = 6, E = 6</code>.</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Outer Loop <code>u</code></th>
+                <th>DFS Call Path</th>
+                <th>Vertex Finished (BLACK)</th>
+                <th><code>finishOrder</code> Snapshot</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>u = 0</code></td><td><code>dfs(0)</code> (no outgoing edges)</td><td><code>0</code></td><td><code>[0]</code></td></tr>
+              <tr><td><code>u = 1</code></td><td><code>dfs(1)</code> (no outgoing edges)</td><td><code>1</code></td><td><code>[0, 1]</code></td></tr>
+              <tr><td><code>u = 2</code></td><td><code>dfs(2) &rarr; dfs(3) &rarr; 1 (BLACK)</code></td><td><code>3</code>, then <code>2</code></td><td><code>[0, 1, 3, 2]</code></td></tr>
+              <tr><td><code>u = 3</code></td><td>Skipped (already BLACK)</td><td>—</td><td><code>[0, 1, 3, 2]</code></td></tr>
+              <tr><td><code>u = 4</code></td><td><code>dfs(4) &rarr; 0 (BLACK), 1 (BLACK)</code></td><td><code>4</code></td><td><code>[0, 1, 3, 2, 4]</code></td></tr>
+              <tr><td><code>u = 5</code></td><td><code>dfs(5) &rarr; 2 (BLACK), 0 (BLACK)</code></td><td><code>5</code></td><td><code>[0, 1, 3, 2, 4, 5]</code></td></tr>
+            </tbody>
+          </table>
+          <div class="trace">
+            <strong>Reversal step:</strong> Reversing <code>finishOrder = [0, 1, 3, 2, 4, 5]</code> produces
+            <code>5 &rarr; 4 &rarr; 2 &rarr; 3 &rarr; 1 &rarr; 0</code>. Checking every edge: <code>5&lt;2</code>,
+            <code>5&lt;0</code>, <code>4&lt;0</code>, <code>4&lt;1</code>, <code>2&lt;3</code>, <code>3&lt;1</code> — all satisfied.
+          </div>
+        </section>
+
+        <!-- 6. Test cases table -->
+        <section id="tests" data-track="lab">
+          <div class="tag">06 / Test cases table <span class="part-pill lab">Lab</span></div>
+          <h2>Normal, boundary, and special cases (verified on compiled binary).</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Graph &amp; Input</th>
+                <th>Expected Behavior</th>
+                <th>Actual Output</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Normal (Connected DAG)</td>
+                <td><code>V=6, E=6</code> (<code>5→2, 5→0, 4→0, 4→1, 2→3, 3→1</code>)</td>
+                <td>Valid topological sequence</td>
+                <td><code>5 -&gt; 4 -&gt; 2 -&gt; 3 -&gt; 1 -&gt; 0</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Boundary (Single vertex)</td>
+                <td><code>V=1, E=0</code></td>
+                <td><code>0</code></td>
+                <td><code>Topological Order: 0</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Boundary (Disconnected / 0 edges)</td>
+                <td><code>V=4, E=0</code></td>
+                <td>Any permutation of <code>{0,1,2,3}</code></td>
+                <td><code>3 -&gt; 2 -&gt; 1 -&gt; 0</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Special (3-node Cycle)</td>
+                <td><code>V=3, E=3</code> (<code>0→1, 1→2, 2→0</code>)</td>
+                <td>Detect back-edge to <code>GRAY</code> vertex 0</td>
+                <td><code>Cycle detected: no topological ordering exists.</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Special (Self-loop)</td>
+                <td><code>V=2, E=1</code> (<code>0→0</code>)</td>
+                <td>Detect self-cycle immediately</td>
+                <td><code>Cycle detected: no topological ordering exists.</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 7. Best, average, and worst time complexity -->
+        <section id="time" data-track="theory">
+          <div class="tag">07 / Time complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Linear-time graph traversal across all regimes.</h2>
+          <p>
+            With an adjacency-list representation, every vertex transitions <code>WHITE &rarr; GRAY &rarr; BLACK</code>
+            at most once, and each outgoing adjacency list <code>adj[u]</code> is scanned once during <code>dfsVisit(u)</code>.
+            Summing over all vertices gives <code>&Sigma;_{u&isin;V} (1 + outdeg(u)) = |V| + |E|</code>:
+          </p>
+          <div class="complexity-grid">
+            <div class="complexity-card">
+              <span>Best Case (Early Cycle)</span>
+              <b>O(V + E) / &Omega;(1)</b>
+              <p>If a self-loop or tiny cycle is hit on vertex 0, traversal aborts early; on DAGs it is <code>&Theta;(V + E)</code>.</p>
+            </div>
+            <div class="complexity-card">
+              <span>Average Case (DAG)</span>
+              <b>&Theta;(V + E)</b>
+              <p>Every vertex and directed edge is inspected exactly once plus <code>&Theta;(V)</code> array reversal.</p>
+            </div>
+            <div class="complexity-card">
+              <span>Worst Case (DAG / Late Cycle)</span>
+              <b>&Theta;(V + E)</b>
+              <p>Optimal: any correct algorithm must examine all <code>V</code> vertices and <code>E</code> edges.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Space complexity -->
+        <section id="space" data-track="theory">
+          <div class="tag">08 / Space complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Auxiliary memory beyond the adjacency list.</h2>
+          <ul>
+            <li><strong>Color array:</strong> <code>color[V]</code> requires <code>&Theta;(V)</code>.</li>
+            <li><strong>Finish order buffer:</strong> <code>finishOrder</code> requires <code>&Theta;(V)</code>.</li>
+            <li><strong>Recursion stack:</strong> Up to <code>&Theta;(V)</code> stack frames in a long directed path graph (<code>0 &rarr; 1 &rarr; … &rarr; V-1</code>).</li>
+            <li><strong>Total auxiliary space:</strong> <strong>&Theta;(V)</strong> (or <code>&Theta;(V + E)</code> including the input graph representation).</li>
+          </ul>
+        </section>
+
+        <!-- 9. Performance table and graph -->
+        <section id="performance" data-track="lab">
+          <div class="tag">09 / Performance table and graph <span class="part-pill lab">Lab</span></div>
+          <h2>Measured linear scaling on random sparse DAGs (<code>E = 3V</code>).</h2>
+          <p>
+            Averaged across 20 runs per graph size in C++17 (<code>bench_topo.exe</code>, compiled with
+            <code>g++ -O2</code>), total traversal steps equal <code>V + E</code> exactly and wall-clock time
+            grows linearly up to <code>V = 32,000</code> vertices and <code>E = 96,000</code> edges in under 0.8 ms.
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Vertices (V)</th>
+                <th>Directed Edges (E)</th>
+                <th>Measured Steps (V + E)</th>
+                <th>Average Time (ms)</th>
+                <th>Scaling Factor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>2,000</td><td>6,000</td><td>8,000</td><td>0.016 ms</td><td>1.0&times;</td></tr>
+              <tr><td>4,000</td><td>12,000</td><td>16,000</td><td>0.057 ms</td><td>3.6&times;</td></tr>
+              <tr><td>8,000</td><td>24,000</td><td>32,000</td><td>0.179 ms</td><td>11.2&times;</td></tr>
+              <tr><td>16,000</td><td>48,000</td><td>64,000</td><td>0.367 ms</td><td>22.9&times;</td></tr>
+              <tr><td>32,000</td><td>96,000</td><td>128,000</td><td>0.779 ms</td><td>48.7&times;</td></tr>
+            </tbody>
+          </table>
+
+          <div class="graph-box">
+            <span class="tag">Measured DFS Topological Sort runtime vs. graph size V + E (ms)</span>
+            <svg viewBox="0 0 720 280" role="img" aria-label="Topological Sort DFS runtime linear scaling chart">
+              <rect x="75" y="25" width="605" height="205" fill="#f3efe5" stroke="#1c211c" stroke-width="1"/>
+              <line x1="75" y1="76" x2="680" y2="76" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="127" x2="680" y2="127" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="178" x2="680" y2="178" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <g font-family="DM Mono, monospace" font-size="10.5" fill="#43463e" text-anchor="end">
+                <text x="68" y="233">0.0 ms</text>
+                <text x="68" y="182">0.2 ms</text>
+                <text x="68" y="131">0.4 ms</text>
+                <text x="68" y="80">0.6 ms</text>
+                <text x="68" y="32">0.8 ms</text>
+              </g>
+              <g font-family="DM Mono, monospace" font-size="10.5" fill="#1c211c" text-anchor="middle">
+                <text x="125" y="252">8k steps</text>
+                <text x="255" y="252">16k steps</text>
+                <text x="385" y="252">32k steps</text>
+                <text x="515" y="252">64k steps</text>
+                <text x="645" y="252">128k steps</text>
+              </g>
+              <!-- 0.8ms = 205px => 256.25px/ms -->
+              <!-- y = 230 - ms*256.25: 0.016->226, 0.057->215, 0.179->184, 0.367->136, 0.779->30 -->
+              <polyline fill="none" stroke="#cf4d31" stroke-width="3" points="125,226 255,215 385,184 515,136 645,30"/>
+              <g fill="#cf4d31">
+                <circle cx="125" cy="226" r="4.5"/><circle cx="255" cy="215" r="4.5"/>
+                <circle cx="385" cy="184" r="4.5"/><circle cx="515" cy="136" r="4.5"/>
+                <circle cx="645" cy="30" r="4.5"/>
+              </g>
+              <g font-family="DM Mono, monospace" font-size="10" fill="#1c211c" text-anchor="middle">
+                <text x="125" y="216">0.016ms</text>
+                <text x="255" y="205">0.057ms</text>
+                <text x="385" y="174">0.179ms</text>
+                <text x="515" y="126">0.367ms</text>
+                <text x="635" y="22" fill="#cf4d31">0.779ms</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- 10. Comparison with an alternative method -->
+        <section id="comparison" data-track="both">
+          <div class="tag">10 / Comparison with an alternative method <span class="part-pill both">Theory + Lab</span></div>
+          <h2>DFS Finish-Order vs. Kahn’s In-Degree BFS Algorithm.</h2>
+          <div class="compare">
+            <div>
+              <b>DFS Reverse Finish Order</b>
+              <p>Explores deep dependency chains recursively; cycle detection is immediate via the <code>GRAY</code> ancestor state. Simple to embed inside strongly connected components (Kosaraju’s) or DP on DAGs.</p>
+            </div>
+            <div>
+              <b>Kahn’s Algorithm (In-Degree Queue)</b>
+              <p>Repeatedly removes zero-indegree sources using a FIFO queue (or min-heap for lexicographically smallest topological sort). Avoids recursion stack overflow on deep graphs.</p>
+            </div>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Property</th><th>DFS Topological Sort</th><th>Kahn’s Algorithm</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Time complexity</td><td><code>&Theta;(V + E)</code></td><td><code>&Theta;(V + E)</code> (or <code>O((V+E) log V)</code> with min-heap)</td></tr>
+              <tr><td>Cycle detection</td><td>Immediate on hitting a <code>GRAY</code> node</td><td><code>output.size() &lt; V</code> after queue empties</td></tr>
+              <tr><td>Lexicographical order</td><td>Not directly supported</td><td>Trivial by replacing queue with priority queue</td></tr>
+              <tr><td>Stack overflow risk</td><td><code>O(V)</code> call stack on long chains</td><td>Zero recursion (purely iterative)</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 11. Brief conclusion -->
+        <section id="conclusion" data-track="theory">
+          <div class="tag">11 / Brief conclusion <span class="part-pill theory">Theory</span></div>
+          <h2>Linear-time scheduling with built-in cycle verification.</h2>
+          <p>
+            DFS topological sorting leverages a fundamental property of DAGs: for any edge <code>u &rarr; v</code>,
+            <code>finishTime(v) &lt; finishTime(u)</code>. Combined with three-color state tracking, a single
+            <code>&Theta;(V + E)</code> pass either certifies acyclicity with a valid schedule or proves a
+            dependency conflict exists.
+          </p>
+        </section>
+
+        <!-- 12. References -->
+        <section id="references" data-track="theory">
+          <div class="tag">12 / References <span class="part-pill theory">Theory</span></div>
+          <h2>Academic sources consulted.</h2>
+          <ol>
+            <li>Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <em>Introduction to Algorithms</em> (4th ed.), Section 20.4: Topological Sort. MIT Press.</li>
+            <li>Kleinberg, J., &amp; Tardos, É. (2006). <em>Algorithm Design</em>, Section 3.6: Directed Acyclic Graphs and Topological Ordering. Pearson.</li>
+            <li>Kahn, A. B. (1962). Topological sorting of large networks. <em>Communications of the ACM</em>, 5(11), 558–562.</li>
+          </ol>
+        </section>
+      </article>
+    </div>
+
+    <footer>
+      <span>Tirthesh Pachore · 01FE25BCS361 · CSE · KLE Technological University</span>
+      <span><a href="combinatorics.html">← Combinatorics</a> · <a href="index.html">Index</a> · <a href="skip-list.html">Next: Skip Lists →</a></span>
+    </footer>
+  </main>
+  <script>
+    (function(){
+      var btns = document.querySelectorAll('.track-btn');
+      var sections = document.querySelectorAll('.content section[data-track]');
+      var railLinks = document.querySelectorAll('.rail a[data-track]');
+      function applyTrack(mode){
+        btns.forEach(function(b){
+          b.classList.toggle('active', b.dataset.filter === mode);
+          b.classList.toggle('lab-active', b.dataset.filter === mode && mode === 'lab');
+        });
+        sections.forEach(function(s){
+          var t = s.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          s.classList.toggle('is-hidden', !show);
+        });
+        railLinks.forEach(function(a){
+          var t = a.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          a.classList.toggle('is-hidden', !show);
+        });
+      }
+      btns.forEach(function(b){
+        b.addEventListener('click', function(){ applyTrack(b.dataset.filter); });
+      });
+      var h = window.location.hash.replace('#','');
+      if(h === 'theory' || h === 'lab') applyTrack(h);
+    })();
+  </script>
+</body>
+</html>

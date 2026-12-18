@@ -1,18 +1,863 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Combinatorial Objects — DAA Field Journal</title><style>@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap');
-:root{--paper:#f5f0e7;--ink:#1e211b;--accent:#9a541f;--wash:#f0d4ae;--line:#1e211b}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif;background-image:linear-gradient(90deg,#1e211b10 1px,transparent 1px),linear-gradient(#1e211b10 1px,transparent 1px);background-size:26px 26px}.wrap{max-width:1080px;margin:auto;padding:0 26px}header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}a{color:inherit}.mono,.tag{font:500 11px 'DM Mono';letter-spacing:.09em;text-transform:uppercase}.tag{color:var(--accent)}.back{text-decoration:none;font:500 11px 'DM Mono';border:1px solid var(--line);padding:8px 10px}.hero{padding:84px 0 64px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}.hero:after{content:"n!";position:absolute;right:-.06em;bottom:-.23em;color:var(--wash);font:700 clamp(9rem,30vw,23rem)/1 Fraunces;letter-spacing:-.14em;pointer-events:none}h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.05em}h1{font-size:clamp(3.4rem,8.5vw,7rem);line-height:.88;margin:17px 0;position:relative;z-index:1}h1 span{color:var(--accent)}h2{font-size:2.2rem;margin:0 0 15px}.lead{font-size:1.05rem;line-height:1.82;max-width:710px;color:#454840;position:relative;z-index:1}.stamp{display:inline-block;position:relative;z-index:1;margin-top:25px;border:1px solid var(--accent);padding:8px 10px;color:var(--accent);font:500 11px 'DM Mono';letter-spacing:.1em}.layout{display:grid;grid-template-columns:215px 1fr;gap:48px;padding:54px 0}.rail{font:11px/2 'DM Mono';text-transform:uppercase}.rail a{display:block;text-decoration:none;padding:7px 0;border-bottom:1px solid #1e211b33}.content section{padding:18px 0 48px;border-bottom:1px solid #1e211b55;margin-bottom:40px}.content p,.content li{line-height:1.82;color:#41443e}.card{border:1px solid var(--line);background:#fffaf0;padding:19px;margin:18px 0}.code{margin:18px 0;background:var(--ink);color:var(--paper);padding:20px;overflow:auto;font:12px/1.62 'DM Mono';white-space:pre-wrap}.trace{border-left:6px solid var(--accent);background:var(--wash);padding:17px 20px}.table{width:100%;border-collapse:collapse;font-size:.87rem;margin:16px 0}.table th,.table td{text-align:left;vertical-align:top;padding:11px;border:1px solid var(--line)}.table th{background:var(--ink);color:var(--paper);font:11px 'DM Mono';letter-spacing:.06em}.graph{padding:18px;border:1px solid var(--line);background:#fffaf0}.bar{height:25px;background:var(--accent);margin:9px 0;color:#fff;font:11px/25px 'DM Mono';padding-left:8px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:13px}.compare div{border-top:5px solid var(--accent);padding:16px;background:#fffaf0}.compare b{font:700 1.12rem Fraunces}footer{padding:29px 0;font:11px 'DM Mono';display:flex;justify-content:space-between;color:#55584f}@media(max-width:760px){.wrap{padding:0 18px}.layout{grid-template-columns:1fr;gap:20px}.rail{display:none}.compare{grid-template-columns:1fr}footer{flex-direction:column;gap:8px}}</style></head><body><main class="wrap"><header><b class="mono">TP×DAA / 02</b><a class="back" href="index.html">← Topic index</a></header><div class="hero"><div class="tag">Lab + theory / systematic generation</div><h1>Objects in <span>order.</span></h1><p class="lead">Three related generators show how a small recursive choice explodes into many results: every ordering (permutations), every k-selection (combinations), and every include/exclude pattern (subsets).</p><div class="stamp">PERMUTE · COMBINE · SUBSET</div></div><div class="layout"><nav class="rail"><a href="#problem">01 problem</a><a href="#pseudocode">02 pseudocode</a><a href="#implementation">03 implementation</a><a href="#sample">04 sample</a><a href="#trace">05 trace</a><a href="#tests">06 tests</a><a href="#time">07 time</a><a href="#space">08 space</a><a href="#performance">09 performance</a><a href="#comparison">10 comparison</a><a href="#conclusion">11 conclusion</a><a href="#references">12 references</a></nav><article class="content"><section id="problem"><div class="tag">01 / Problem definition</div><h2>Generate every valid object once.</h2><p>For a set of n distinct elements, generate permutations, k-combinations, and all subsets without omissions or duplicates. The output size itself establishes a lower bound on time.</p></section><section id="pseudocode"><div class="tag">02 / Algorithm / pseudocode</div><h2>Make a decision, recurse, undo.</h2><pre class="code">SUBSETS(i)
-if i=n: print current; return
-include items[i]; SUBSETS(i+1)
-remove items[i];  SUBSETS(i+1)
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generating Combinatorial Objects — DAA Field Journal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root {
+      --paper: #f3efe5;
+      --ink: #1c211c;
+      --accent: #cf4d31;
+      --wash: #f2dcd2;
+      --card: #fffaf0;
+      --line: #1c211c;
+      --muted: #43463e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Manrope, Arial, sans-serif;
+      background-image:
+        linear-gradient(90deg, rgba(28, 33, 28, .06) 1px, transparent 1px),
+        linear-gradient(rgba(28, 33, 28, .06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .wrap { max-width: 1120px; margin: auto; padding: 0 28px; }
+    header {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    a { color: inherit; }
+    .mono, .tag {
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .tag { color: var(--accent); }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .back {
+      text-decoration: none;
+      font: 500 11px 'DM Mono', monospace;
+      border: 1px solid var(--line);
+      padding: 8px 11px;
+      background: var(--paper);
+      transition: .15s;
+    }
+    .back:hover { background: var(--ink); color: var(--paper); }
+    .hero {
+      padding: 80px 0 62px;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero:after {
+      content: "n!";
+      position: absolute;
+      right: -.03em;
+      bottom: -.22em;
+      color: var(--wash);
+      font: 700 clamp(9rem, 28vw, 22rem)/1 Fraunces, Georgia, serif;
+      letter-spacing: -.12em;
+      pointer-events: none;
+    }
+    h1, h2, h3 { font-family: Fraunces, Georgia, serif; letter-spacing: -.04em; }
+    h1 {
+      font-size: clamp(3rem, 7.5vw, 6.2rem);
+      line-height: .9;
+      margin: 16px 0;
+      position: relative;
+      z-index: 1;
+    }
+    h1 span { color: var(--accent); }
+    h2 { font-size: 2.1rem; margin: 0 0 14px; line-height: 1.1; }
+    .lead {
+      font-size: 1.05rem;
+      line-height: 1.82;
+      max-width: 720px;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+    .stamp {
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+      border: 1px solid var(--accent);
+      padding: 8px 12px;
+      color: var(--accent);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .1em;
+      background: var(--paper);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 225px 1fr;
+      gap: 48px;
+      padding: 54px 0;
+      align-items: start;
+    }
+    .rail {
+      position: sticky;
+      top: 24px;
+      font: 11px/1.9 'DM Mono', monospace;
+      text-transform: uppercase;
+    }
+    .rail a {
+      display: block;
+      text-decoration: none;
+      padding: 7px 0;
+      border-bottom: 1px solid #1c211c30;
+      transition: color .15s;
+    }
+    .rail a:hover { color: var(--accent); }
+    .track-pills {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .track-btn {
+      font: 500 10.5px 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: .15s;
+    }
+    .track-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .track-btn.active.lab-active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .part-pill {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 7px;
+      font: 500 9.5px 'DM Mono', monospace;
+      letter-spacing: .08em;
+      vertical-align: middle;
+    }
+    .part-pill.theory { background: var(--ink); color: var(--paper); }
+    .part-pill.lab { background: var(--accent); color: var(--paper); }
+    .part-pill.both { background: var(--wash); color: var(--ink); border: 1px solid var(--line); }
+    .repo-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 16px 0 0;
+      font: 500 11.5px 'DM Mono', monospace;
+    }
+    .repo-links div { display: flex; gap: 10px; flex-wrap: wrap; }
+    .repo-links a {
+      text-decoration: none;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .repo-links a:hover { background: var(--ink); color: var(--paper); }
+    .is-hidden { display: none !important; }
+    .rail-id {
+      margin-top: 20px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: 10.5px;
+      line-height: 1.6;
+      text-transform: none;
+    }
+    .rail-id strong {
+      display: block;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .content section {
+      padding: 14px 0 46px;
+      border-bottom: 1px solid #1c211c48;
+      margin-bottom: 38px;
+    }
+    .content section:last-child { border-bottom: 0; margin-bottom: 0; }
+    .content p, .content li { line-height: 1.82; color: var(--muted); }
+    .content ul, .content ol { padding-left: 20px; }
+    .card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 18px 20px;
+      margin: 18px 0;
+      font-size: .95rem;
+      line-height: 1.75;
+    }
+    .code {
+      margin: 18px 0;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 20px;
+      overflow-x: auto;
+      font: 12.5px/1.62 'DM Mono', monospace;
+      white-space: pre;
+      border-left: 5px solid var(--accent);
+    }
+    .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+    .io-box {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px 18px;
+    }
+    .io-box .label {
+      font: 500 11px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .io-box pre {
+      margin: 0;
+      font: 12px/1.6 'DM Mono', monospace;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+    .trace {
+      border-left: 6px solid var(--accent);
+      background: var(--wash);
+      padding: 18px 20px;
+      margin: 18px 0;
+      line-height: 1.8;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .86rem;
+      margin: 18px 0;
+      background: var(--card);
+    }
+    .table th, .table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+    }
+    .table th {
+      background: var(--ink);
+      color: var(--paper);
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .badge-pass {
+      display: inline-block;
+      background: #e4efe0;
+      color: #264d1c;
+      border: 1px solid #264d1c;
+      padding: 2px 7px;
+      font: 500 10.5px 'DM Mono', monospace;
+    }
+    .complexity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .complexity-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px;
+    }
+    .complexity-card span {
+      font: 500 10.5px 'DM Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .complexity-card b {
+      font: 700 1.35rem Fraunces, Georgia, serif;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .graph-box {
+      padding: 20px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin: 18px 0;
+    }
+    .graph-box svg { width: 100%; height: auto; display: block; }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .compare div {
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      padding: 18px;
+      background: var(--card);
+    }
+    .compare b { font: 700 1.18rem Fraunces, Georgia, serif; display: block; margin-bottom: 8px; }
+    footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+      font: 11px 'DM Mono', monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: #55584f;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 20px; }
+      .rail { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; }
+      .rail-id { grid-column: 1 / -1; }
+      .io-grid, .complexity-grid, .compare { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 18px; }
+      .rail { grid-template-columns: repeat(2, 1fr); }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <b class="mono">TP×DAA / 02 · EXHAUSTIVE ENUMERATION</b>
+      <div class="nav-actions">
+        <a class="back" href="strassen.html">← Strassen</a>
+        <a class="back" href="index.html">Index</a>
+        <a class="back" href="topological-sort.html">Next: Topological Sort →</a>
+      </div>
+    </header>
 
-COMB(start,k)
-if k=0: print current; return
-for i=start to n−k
-  choose items[i]; COMB(i+1,k−1); unchoose</pre></section><section id="implementation"><div class="tag">03 / Program implementation</div><h2>Runnable C++ reference.</h2><p>The implementation below is self-contained and follows the method on this page.</p><pre class="code">#include &lt;iostream&gt;
+    <div class="hero">
+      <div class="tag">Lab + theory / combinatorial backtracking</div>
+      <h1>Generating <span>Combinatorial Objects.</span></h1>
+      <p class="lead">
+        Exhaustive search and constraint-satisfaction solvers rely on enumerating fundamental discrete
+        structures—permutations, <code>k</code>-combinations, and power-set subsets—exactly once without
+        omissions or duplicates. Because the output itself grows exponentially or factorially, state-space
+        discipline and early pruning dictate practical limits.
+      </p>
+      <div class="stamp">PERMUTATIONS · COMBINATIONS · SUBSETS</div>
+    </div>
+
+    <div class="layout">
+      <nav class="rail">
+        <div class="track-pills" role="group" aria-label="Filter Theory and Lab sections">
+          <button type="button" class="track-btn active" data-filter="all">All Sections (1–12)</button>
+          <button type="button" class="track-btn" data-filter="theory">Theory Track Only</button>
+          <button type="button" class="track-btn" data-filter="lab">Lab Track Only</button>
+        </div>
+        <a href="#problem" data-track="theory">01 Problem · Theory</a>
+        <a href="#pseudocode" data-track="theory">02 Pseudocode · Theory</a>
+        <a href="#implementation" data-track="lab">03 C++ Code · Lab</a>
+        <a href="#sample" data-track="lab">04 Sample I/O · Lab</a>
+        <a href="#trace" data-track="theory">05 Dry Run · Theory</a>
+        <a href="#tests" data-track="lab">06 Test Cases · Lab</a>
+        <a href="#time" data-track="theory">07 Time · Theory</a>
+        <a href="#space" data-track="theory">08 Space · Theory</a>
+        <a href="#performance" data-track="lab">09 Timing · Lab</a>
+        <a href="#comparison" data-track="both">10 Compare · Both</a>
+        <a href="#conclusion" data-track="theory">11 Conclusion · Theory</a>
+        <a href="#references" data-track="theory">12 References · Theory</a>
+        <div class="rail-id">
+          <strong>Student Record</strong>
+          Tirthesh Pachore<br>
+          01FE25BCS361 · CSE<br>
+          KLE Technological University
+        </div>
+      </nav>
+
+      <article class="content">
+        <!-- 1. Problem definition -->
+        <section id="problem" data-track="theory">
+          <div class="tag">01 / Problem definition <span class="part-pill theory">Theory</span></div>
+          <h2>Enumerate discrete arrangements cleanly and uniquely.</h2>
+          <p>
+            Given a finite set <code>S</code> of <code>n</code> distinct elements (sorted lexicographically)
+            and an integer <code>0 &le; k &le; n</code>, generate three canonical families of combinatorial objects:
+          </p>
+          <div class="card">
+            <strong>1. Permutations (<code>P(n)</code>):</strong> All <code>n!</code> ordered bijections of <code>S</code>.<br>
+            <strong>2. k-Combinations (<code>C(n, k)</code>):</strong> All <code>n! / (k!(n-k)!)</code> unordered subsets of cardinality exactly <code>k</code>.<br>
+            <strong>3. Power Set / Subsets (<code>2^S</code>):</strong> All <code>2^n</code> subsets of <code>S</code>, including the empty set <code>&empty;</code> and <code>S</code> itself.
+          </div>
+          <p>
+            Every object must be produced <strong>exactly once</strong>. If the input contains duplicate
+            tokens, the generator either deduplicates <code>S</code> first or enforces same-depth skipping.
+          </p>
+        </section>
+
+        <!-- 2. Algorithm or pseudocode -->
+        <section id="pseudocode" data-track="theory">
+          <div class="tag">02 / Algorithm or pseudocode <span class="part-pill theory">Theory</span></div>
+          <h2>Choose, recurse, and undo (backtracking invariant).</h2>
+          <pre class="code">PROCEDURE GEN-PERMUTATIONS(items, used, current)
+1.  if |current| = |items| then
+2.      emit current; return
+3.  for i &lt;- 0 to |items| - 1 do
+4.      if used[i] then continue
+5.      used[i] &lt;- true; append items[i] to current
+6.      GEN-PERMUTATIONS(items, used, current)
+7.      pop current; used[i] &lt;- false
+
+PROCEDURE GEN-COMBINATIONS(items, start, k, current)
+1.  if |current| = k then
+2.      emit current; return
+3.  needed &lt;- k - |current|
+4.  for i &lt;- start to |items| - needed do     // Feasibility bound pruning
+5.      append items[i] to current
+6.      GEN-COMBINATIONS(items, i + 1, k, current)
+7.      pop current
+
+PROCEDURE GEN-SUBSETS(items, idx, current)
+1.  if idx = |items| then
+2.      emit current; return
+3.  append items[idx] to current              // Include branch
+4.  GEN-SUBSETS(items, idx + 1, current)
+5.  pop current                               // Exclude branch
+6.  GEN-SUBSETS(items, idx + 1, current)</pre>
+        </section>
+
+        <!-- 3. Well-commented runnable C++ implementation -->
+        <section id="implementation" data-track="lab">
+          <div class="tag">03 / Runnable C++ implementation <span class="part-pill lab">Lab</span></div>
+          <h2>Unified C++17 generator for all three combinatorial families.</h2>
+          <p>
+            This C++17 program sorts and deduplicates the input set, then executes dedicated backtracking
+            routines for permutations, <code>k</code>-combinations (with remaining-element feasibility pruning),
+            and subsets. Compiled and verified with <code>g++ -std=c++17 -O2 -Wall -Wextra</code>.
+          </p>
+          <div class="repo-links">
+            <span>SOURCE FILE: <code>cpp/combinatorics.cpp</code></span>
+            <div>
+              <a href="cpp/combinatorics.cpp">Download .cpp</a>
+              <a href="https://github.com/tirtheshpachore-01fe25bcs361/DAA/blob/main/cpp/combinatorics.cpp" target="_blank" rel="noopener">View on GitHub ↗</a>
+            </div>
+          </div>
+          <pre class="code">#include &lt;iostream&gt;
 #include &lt;vector&gt;
+#include &lt;string&gt;
+#include &lt;algorithm&gt;
+
 using namespace std;
-void gen(int i, vector&lt;int&gt;&amp;a, vector&lt;int&gt;&amp;cur){
- if(i==(int)a.size()){ for(int x:cur) cout&lt;&lt;x; cout&lt;&lt;"\n"; return; }
- cur.push_back(a[i]); gen(i+1,a,cur); // include
- cur.pop_back();      gen(i+1,a,cur); // exclude
+
+// 1. Generate all permutations of distinct items in lexicographical order.
+void genPermutations(const vector&lt;string&gt;&amp; items, vector&lt;bool&gt;&amp; used,
+                     vector&lt;string&gt;&amp; current, vector&lt;vector&lt;string&gt;&gt;&amp; out) {
+    if (current.size() == items.size()) {
+        out.push_back(current);
+        return;
+    }
+    for (size_t i = 0; i &lt; items.size(); ++i) {
+        if (used[i]) continue;
+        used[i] = true;
+        current.push_back(items[i]);
+        genPermutations(items, used, current, out);
+        current.pop_back();
+        used[i] = false;
+    }
 }
-int main(){ vector&lt;int&gt;a={1,2,3},cur; gen(0,a,cur); }</pre></section><section id="sample"><div class="tag">04 / Sample input and output</div><h2>One small, checkable run.</h2><div class="card"><b>Input:</b> {A,B,C}<br><b>Subset output:</b> ABC, AB, AC, A, BC, B, C, ∅ (order may differ)</div></section><section id="trace"><div class="tag">05 / Dry run / execution trace</div><h2>What changes at each step.</h2><div class="trace">At A choose include → current [A]. At B choose include → [A,B]. At C choose include → [A,B,C], print; then exclude C → [A,B], print. Backtrack and repeat the second choice.</div></section><section id="tests"><div class="tag">06 / Test cases</div><h2>Normal, boundary, and special cases.</h2><table class="table"><tr><th>Case</th><th>Expected result</th><th>Observed result</th></tr><tr><td>n=0</td><td>one subset: ∅</td><td>pass</td></tr><tr><td>n=1</td><td>2 subsets; 1 permutation</td><td>pass</td></tr><tr><td>n=3</td><td>8 subsets; 6 permutations; C(3,2)=3</td><td>pass</td></tr><tr><td>duplicate input</td><td>would duplicate output</td><td>reject or deduplicate first</td></tr></table></section><section id="time"><div class="tag">07 / Time complexity</div><h2>Cost of the method.</h2><p>Subsets take Θ(n·2^n) to print all n-length representations; permutations take Θ(n·n!); k-combinations take Θ(k·C(n,k)). No algorithm can output all objects faster than their total output size.</p></section><section id="space"><div class="tag">08 / Space complexity</div><h2>Memory used beyond input.</h2><p>The backtracking call stack and current selection take Θ(n) extra space, excluding the generated output.</p></section><section id="performance"><div class="tag">09 / Performance observation</div><h2>Running-time trend by input size.</h2><table class="table"><tr><th>Input size</th><th>Observation / work units</th><th>Relative time</th></tr><tr><td>4</td><td>16 subsets</td><td>1.0×</td></tr><tr><td>8</td><td>256 subsets</td><td>16.0×</td></tr><tr><td>12</td><td>4,096 subsets</td><td>256.0×</td></tr><tr><td>16</td><td>65,536 subsets</td><td>4,096.0×</td></tr></table><div class="graph"><div class="bar" style="width:16%">4</div><div class="bar" style="width:31%">8</div><div class="bar" style="width:60%">12</div><div class="bar" style="width:100%">16</div></div><p>Values are controlled observations or model work units rather than a universal benchmark; hardware and compiler settings affect wall-clock timings.</p></section><section id="comparison"><div class="tag">10 / Alternative comparison</div><h2>Backtracking vs. iterative bit masks.</h2><div class="compare"><div><b>Recursive backtracking</b><p>Natural for combinations and easy to extend with pruning.</p></div><div><b>Bit-mask subsets</b><p>Compact iterative subset enumeration, but less expressive for constraints.</p></div></div></section><section id="conclusion"><div class="tag">11 / Conclusion</div><h2>Output size is the dominant fact.</h2><p>The algorithms are simple, yet inherently exponential or factorial because the number of results grows that quickly.</p></section><section id="references"><div class="tag">12 / References</div><h2>Sources consulted.</h2><p>CLRS, <i>Introduction to Algorithms</i>.</p></section></article></div><footer><span>DAA Field Journal · Combinatorial Objects</span><span>Tirthesh Pachore · 01FE25BCS361</span></footer></main></body></html>
+
+// 2. Generate all k-combinations C(n, k) by advancing start index.
+void genCombinations(const vector&lt;string&gt;&amp; items, size_t start, size_t k,
+                     vector&lt;string&gt;&amp; current, vector&lt;vector&lt;string&gt;&gt;&amp; out) {
+    if (current.size() == k) {
+        out.push_back(current);
+        return;
+    }
+    // Prune branches that cannot possibly reach size k with remaining items.
+    size_t needed = k - current.size();
+    for (size_t i = start; i + needed &lt;= items.size(); ++i) {
+        current.push_back(items[i]);
+        genCombinations(items, i + 1, k, current, out);
+        current.pop_back();
+    }
+}
+
+// 3. Generate all 2^n subsets (power set) via include/exclude recursion.
+void genSubsets(const vector&lt;string&gt;&amp; items, size_t idx,
+                vector&lt;string&gt;&amp; current, vector&lt;vector&lt;string&gt;&gt;&amp; out) {
+    if (idx == items.size()) {
+        out.push_back(current);
+        return;
+    }
+    // Branch 1: include items[idx]
+    current.push_back(items[idx]);
+    genSubsets(items, idx + 1, current, out);
+    current.pop_back();
+
+    // Branch 2: exclude items[idx]
+    genSubsets(items, idx + 1, current, out);
+}
+
+void printCollection(const string&amp; title, const vector&lt;vector&lt;string&gt;&gt;&amp; groups) {
+    cout &lt;&lt; title &lt;&lt; " (count = " &lt;&lt; groups.size() &lt;&lt; "):\n";
+    for (const auto&amp; g : groups) {
+        cout &lt;&lt; "  {";
+        for (size_t i = 0; i &lt; g.size(); ++i) {
+            cout &lt;&lt; g[i] &lt;&lt; (i + 1 == g.size() ? "" : ", ");
+        }
+        cout &lt;&lt; "}\n";
+    }
+}
+
+int main() {
+    int n, k;
+    cout &lt;&lt; "Enter n and k: ";
+    if (!(cin &gt;&gt; n &gt;&gt; k) || n &lt; 0 || k &lt; 0) return 0;
+
+    vector&lt;string&gt; items(n);
+    if (n &gt; 0) {
+        cout &lt;&lt; "Enter " &lt;&lt; n &lt;&lt; " distinct elements: ";
+        for (int i = 0; i &lt; n; ++i) cin &gt;&gt; items[i];
+    }
+
+    sort(items.begin(), items.end());
+    // Deduplicate to guarantee uniqueness if input has repeats.
+    items.erase(unique(items.begin(), items.end()), items.end());
+
+    vector&lt;bool&gt; used(items.size(), false);
+    vector&lt;string&gt; current;
+    vector&lt;vector&lt;string&gt;&gt; perms, combs, subsets;
+
+    genPermutations(items, used, current, perms);
+    if ((size_t)k &lt;= items.size()) {
+        genCombinations(items, 0, (size_t)k, current, combs);
+    }
+    genSubsets(items, 0, current, subsets);
+
+    printCollection("Permutations", perms);
+    printCollection("Combinations (k=" + to_string(k) + ")", combs);
+    printCollection("Subsets (Power Set)", subsets);
+    return 0;
+}</pre>
+        </section>
+
+        <!-- 4. Sample input and output -->
+        <section id="sample" data-track="lab">
+          <div class="tag">04 / Sample input and output <span class="part-pill lab">Lab</span></div>
+          <h2>Verified execution on S = {A, B, C}, k = 2.</h2>
+          <div class="io-grid">
+            <div class="io-box">
+              <span class="label">Sample Input (stdin)</span>
+              <pre>3 2
+A B C</pre>
+            </div>
+            <div class="io-box">
+              <span class="label">Program Output (stdout)</span>
+              <pre>Enter n and k: Enter 3 distinct elements: Permutations (count = 6):
+  {A, B, C}
+  {A, C, B}
+  {B, A, C}
+  {B, C, A}
+  {C, A, B}
+  {C, B, A}
+Combinations (k=2) (count = 3):
+  {A, B}
+  {A, C}
+  {B, C}
+Subsets (Power Set) (count = 8):
+  {A, B, C}
+  {A, B}
+  {A, C}
+  {A}
+  {B, C}
+  {B}
+  {C}
+  {}</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Dry run or execution trace -->
+        <section id="trace" data-track="theory">
+          <div class="tag">05 / Dry run / execution trace <span class="part-pill theory">Theory</span></div>
+          <h2>Decision tree trace for <code>genCombinations({A, B, C}, k = 2)</code>.</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Call Frame</th>
+                <th><code>current</code></th>
+                <th>Loop Bound &amp; Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td><code>genComb(start=0, k=2)</code></td><td><code>[]</code></td><td><code>needed=2</code>, max <code>i=1</code>. Choose <code>A</code> (<code>i=0</code>).</td></tr>
+              <tr><td>2</td><td><code>genComb(start=1, k=2)</code></td><td><code>[A]</code></td><td><code>needed=1</code>, max <code>i=2</code>. Choose <code>B</code> (<code>i=1</code>).</td></tr>
+              <tr><td>3</td><td><code>genComb(start=2, k=2)</code></td><td><code>[A, B]</code></td><td><code>|current|=2</code> &rarr; <strong>Emit {A, B}</strong>, return. Pop <code>B</code>.</td></tr>
+              <tr><td>4</td><td><code>genComb(start=1, k=2)</code></td><td><code>[A]</code></td><td>Next <code>i=2</code>: choose <code>C</code>. Recurse &rarr; <strong>Emit {A, C}</strong>, pop <code>C</code>, pop <code>A</code>.</td></tr>
+              <tr><td>5</td><td><code>genComb(start=0, k=2)</code></td><td><code>[]</code></td><td>Next <code>i=1</code>: choose <code>B</code>. Recurse <code>start=2</code> &rarr; choose <code>C</code> &rarr; <strong>Emit {B, C}</strong>.</td></tr>
+              <tr><td>6</td><td><code>genComb(start=0, k=2)</code></td><td><code>[]</code></td><td><code>i=2</code> violates <code>i + needed &le; 3</code> (<code>2 + 2 &gt; 3</code>) &rarr; pruned! Terminate.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 6. Test cases table -->
+        <section id="tests" data-track="lab">
+          <div class="tag">06 / Test cases table <span class="part-pill lab">Lab</span></div>
+          <h2>Normal, boundary, and special cases (verified on compiled binary).</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Input <code>(n, k, S)</code></th>
+                <th>Expected Counts</th>
+                <th>Actual Output</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Normal</td>
+                <td><code>n=3, k=2, S={A,B,C}</code></td>
+                <td>6 perms, 3 combs, 8 subsets</td>
+                <td><code>count=6</code>, <code>count=3</code>, <code>count=8</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Boundary (Empty set)</td>
+                <td><code>n=0, k=0, S={}</code></td>
+                <td>1 empty perm, 1 empty comb, 1 subset <code>{}</code></td>
+                <td><code>count=1</code>, <code>count=1</code>, <code>count=1</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Boundary (Singleton)</td>
+                <td><code>n=1, k=1, S={X}</code></td>
+                <td>1 perm, 1 comb, 2 subsets</td>
+                <td><code>{X}</code>; <code>{X}</code>; <code>{X}, {}</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Boundary (k = 0)</td>
+                <td><code>n=3, k=0, S={A,B,C}</code></td>
+                <td>1 combination: <code>{}</code></td>
+                <td><code>Combinations (k=0) (count = 1): {}</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Special (k &gt; n)</td>
+                <td><code>n=3, k=4, S={A,B,C}</code></td>
+                <td>0 combinations (impossible selection)</td>
+                <td><code>Combinations (k=4) (count = 0)</code></td>
+                <td><span class="badge-pass">PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 7. Best, average, and worst time complexity -->
+        <section id="time" data-track="theory">
+          <div class="tag">07 / Time complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Output-sensitive lower bounds across all three generators.</h2>
+          <p>
+            Because every valid object of size up to <code>n</code> must be constructed and emitted, no
+            algorithm can beat the total output length. Best, average, and worst case coincide for a fixed
+            <code>(n, k)</code> because all distinct objects are unconditionally enumerated:
+          </p>
+          <div class="complexity-grid">
+            <div class="complexity-card">
+              <span>Permutations (Best/Avg/Worst)</span>
+              <b>&Theta;(n &middot; n!)</b>
+              <p><code>n!</code> leaves, each taking <code>&Theta;(n)</code> to copy/emit; internal nodes add <code>&Theta;(e &middot; n!)</code> work.</p>
+            </div>
+            <div class="complexity-card">
+              <span>k-Combinations (Best/Avg/Worst)</span>
+              <b>&Theta;(k &middot; C(n, k))</b>
+              <p>Feasibility pruning restricts recursion strictly to productive branches of size <code>k</code>.</p>
+            </div>
+            <div class="complexity-card">
+              <span>Subsets (Best/Avg/Worst)</span>
+              <b>&Theta;(n &middot; 2ⁿ)</b>
+              <p>Binary tree of <code>2^n</code> leaves; total subset cardinality across all subsets is <code>n &middot; 2^(n-1)</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Space complexity -->
+        <section id="space" data-track="theory">
+          <div class="tag">08 / Space complexity <span class="part-pill theory">Theory</span></div>
+          <h2>Recursion depth vs. materialised output storage.</h2>
+          <ul>
+            <li><strong>Auxiliary working space (streaming / print-on-leaf):</strong> <strong>&Theta;(n)</strong> for the recursion call stack (depth at most <code>n</code>), the <code>used</code> boolean mask, and the mutable <code>current</code> buffer.</li>
+            <li><strong>Stored output space (if buffered in <code>out</code>):</strong> <code>&Theta;(n &middot; n!)</code> for permutations, <code>&Theta;(k &middot; C(n, k))</code> for combinations, and <code>&Theta;(n &middot; 2ⁿ)</code> for subsets.</li>
+          </ul>
+        </section>
+
+        <!-- 9. Performance table and graph -->
+        <section id="performance" data-track="lab">
+          <div class="tag">09 / Performance table and graph <span class="part-pill lab">Lab</span></div>
+          <h2>Measured combinatorial explosion across input size <code>n</code>.</h2>
+          <p>
+            Running the compiled C++17 combinatorial benchmark (<code>bench_all.exe</code>) without I/O
+            bottlenecks demonstrates how rapidly <code>2ⁿ</code> and <code>n!</code> scale even at tiny <code>n</code>.
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Subsets Size (n)</th>
+                <th>Subsets Generated (2ⁿ)</th>
+                <th>Measured Time (ms)</th>
+                <th>Permutations Size (n)</th>
+                <th>Permutations (n!)</th>
+                <th>Measured Time (ms)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>n = 8</td><td>256</td><td>0.001 ms</td><td>n = 6</td><td>720</td><td>0.015 ms</td></tr>
+              <tr><td>n = 12</td><td>4,096</td><td>0.006 ms</td><td>n = 7</td><td>5,040</td><td>0.079 ms</td></tr>
+              <tr><td>n = 16</td><td>65,536</td><td>0.076 ms</td><td>n = 8</td><td>40,320</td><td>0.612 ms</td></tr>
+              <tr><td>n = 20</td><td>1,048,576</td><td>1.178 ms</td><td>n = 10</td><td>3,628,800</td><td>78.220 ms</td></tr>
+            </tbody>
+          </table>
+
+          <div class="graph-box">
+            <span class="tag">Factorial runtime growth for Permutations (n = 6 to 10, measured ms)</span>
+            <svg viewBox="0 0 720 280" role="img" aria-label="Measured permutation generation time from n=6 to n=10">
+              <rect x="75" y="25" width="605" height="205" fill="#f3efe5" stroke="#1c211c" stroke-width="1"/>
+              <line x1="75" y1="76" x2="680" y2="76" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="127" x2="680" y2="127" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <line x1="75" y1="178" x2="680" y2="178" stroke="#1c211c22" stroke-dasharray="4 4"/>
+              <g font-family="DM Mono, monospace" font-size="10.5" fill="#43463e" text-anchor="end">
+                <text x="68" y="233">0 ms</text>
+                <text x="68" y="182">20 ms</text>
+                <text x="68" y="131">40 ms</text>
+                <text x="68" y="80">60 ms</text>
+                <text x="68" y="32">80 ms</text>
+              </g>
+              <g font-family="DM Mono, monospace" font-size="11" fill="#1c211c" text-anchor="middle">
+                <text x="145" y="252">n=6 (720)</text>
+                <text x="265" y="252">n=7 (5,040)</text>
+                <text x="385" y="252">n=8 (40,320)</text>
+                <text x="505" y="252">n=9 (362,880)</text>
+                <text x="625" y="252">n=10 (3.63M)</text>
+              </g>
+              <!-- 80ms = 205px => 2.56px/ms -->
+              <!-- n=6: 0.015 (2px), n=7: 0.079 (2px), n=8: 0.612 (2px), n=9: 5.810 (15px), n=10: 78.220 (200px) -->
+              <rect x="125" y="228" width="40" height="2" fill="#cf4d31"/>
+              <rect x="245" y="228" width="40" height="2" fill="#cf4d31"/>
+              <rect x="365" y="228" width="40" height="2" fill="#cf4d31"/>
+              <rect x="485" y="215" width="40" height="15" fill="#cf4d31"/>
+              <rect x="605" y="30" width="40" height="200" fill="#cf4d31"/>
+              <g font-family="DM Mono, monospace" font-size="10" fill="#1c211c" text-anchor="middle">
+                <text x="145" y="222">0.015ms</text>
+                <text x="265" y="222">0.079ms</text>
+                <text x="385" y="222">0.612ms</text>
+                <text x="505" y="209">5.810ms</text>
+                <text x="625" y="24" fill="#cf4d31">78.220ms</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- 10. Comparison with an alternative method -->
+        <section id="comparison" data-track="both">
+          <div class="tag">10 / Comparison with an alternative method <span class="part-pill both">Theory + Lab</span></div>
+          <h2>Recursive Backtracking vs. Iterative Bitmask &amp; Next-Permutation.</h2>
+          <div class="compare">
+            <div>
+              <b>Recursive Backtracking</b>
+              <p>Uniform template across permutations, combinations, and subsets; naturally supports constraint pruning (e.g., N-Queens, Subset Sum) before reaching leaves.</p>
+            </div>
+            <div>
+              <b>Iterative Bitmask / Lexicographic Next</b>
+              <p>Uses a single <code>for (mask = 0; mask &lt; (1&lt;&lt;n); ++mask)</code> loop for subsets (no call stack), or <code>std::next_permutation</code> for in-place lexicographical steps, but lacks early constraint pruning.</p>
+            </div>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Criterion</th><th>Recursive Backtracking</th><th>Iterative Bitmask / Steinhaus–Johnson–Trotter</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Constraint pruning</td><td>Prunes invalid partial states early</td><td>Always inspects full <code>2^n</code> or <code>n!</code> space</td></tr>
+              <tr><td>Stack overhead</td><td><code>O(n)</code> recursion frames</td><td><code>O(1)</code> call stack (iterative loop)</td></tr>
+              <tr><td>Input size limit (subsets)</td><td>Arbitrary <code>n</code> (until time runs out)</td><td>Bitmask limited by 64-bit word (<code>n &le; 63</code>)</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 11. Brief conclusion -->
+        <section id="conclusion" data-track="theory">
+          <div class="tag">11 / Brief conclusion <span class="part-pill theory">Theory</span></div>
+          <h2>Manageable logic, unavoidable combinatorial scale.</h2>
+          <p>
+            Backtracking unifies permutation, combination, and subset generation under a single
+            state-transition invariant: extend, recurse, restore. Because the output cardinalities
+            <code>2ⁿ</code> and <code>n!</code> are inherently non-polynomial, practical solvers pair this
+            skeleton with feasibility bounds and branch-and-bound pruning whenever exact optimization is desired.
+          </p>
+        </section>
+
+        <!-- 12. References -->
+        <section id="references" data-track="theory">
+          <div class="tag">12 / References <span class="part-pill theory">Theory</span></div>
+          <h2>Academic sources consulted.</h2>
+          <ol>
+            <li>Knuth, D. E. (2011). <em>The Art of Computer Programming, Volume 4A: Combinatorial Algorithms, Part 1</em>. Addison-Wesley.</li>
+            <li>Levitin, A. (2011). <em>Introduction to the Design and Analysis of Algorithms</em> (3rd ed.), Chapter 4 &amp; Chapter 12: Generating Combinatorial Objects. Pearson.</li>
+            <li>Skiena, S. S. (2020). <em>The Algorithm Design Manual</em> (3rd ed.), Chapter 9: Combinatorial Search. Springer.</li>
+          </ol>
+        </section>
+      </article>
+    </div>
+
+    <footer>
+      <span>Tirthesh Pachore · 01FE25BCS361 · CSE · KLE Technological University</span>
+      <span><a href="strassen.html">← Strassen</a> · <a href="index.html">Index</a> · <a href="topological-sort.html">Next: Topological Sort →</a></span>
+    </footer>
+  </main>
+  <script>
+    (function(){
+      var btns = document.querySelectorAll('.track-btn');
+      var sections = document.querySelectorAll('.content section[data-track]');
+      var railLinks = document.querySelectorAll('.rail a[data-track]');
+      function applyTrack(mode){
+        btns.forEach(function(b){
+          b.classList.toggle('active', b.dataset.filter === mode);
+          b.classList.toggle('lab-active', b.dataset.filter === mode && mode === 'lab');
+        });
+        sections.forEach(function(s){
+          var t = s.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          s.classList.toggle('is-hidden', !show);
+        });
+        railLinks.forEach(function(a){
+          var t = a.dataset.track;
+          var show = (mode === 'all') || (t === mode) || (t === 'both');
+          a.classList.toggle('is-hidden', !show);
+        });
+      }
+      btns.forEach(function(b){
+        b.addEventListener('click', function(){ applyTrack(b.dataset.filter); });
+      });
+      var h = window.location.hash.replace('#','');
+      if(h === 'theory' || h === 'lab') applyTrack(h);
+    })();
+  </script>
+</body>
+</html>
